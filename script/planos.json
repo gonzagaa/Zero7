@@ -84,56 +84,56 @@
     "oldPrice": "R$ 627,00",
     "parcel": "12x R$15,68",
     "avista": "ou R$156,75 à vista",
-    "checkout": "https://app.zero7.com.br/checkout/469145",
+    "checkout": "https://app.zero7.com.br/checkout/6d6bc8",
     "maxDias": "ilimitado*"
   },
   "junior": {
     "oldPrice": "R$ 917,00",
     "parcel": "12x R$22,93",
     "avista": "ou R$229,25 à vista",
-    "checkout": "https://app.zero7.com.br/checkout/5055db",
+    "checkout": "https://app.zero7.com.br/checkout/c70f89",
     "maxDias": "ilimitado*"
   },
   "pleno": {
     "oldPrice": "R$ 1.837,00",
     "parcel": "12x R$45,93",
     "avista": "ou R$459,25 à vista",
-    "checkout": "https://app.zero7.com.br/checkout/e04174",
+    "checkout": "https://app.zero7.com.br/checkout/2a4897",
     "maxDias": "ilimitado*"
   },
   "senior": {
     "oldPrice": "R$ 3.047,00",
     "parcel": "12x R$76,18",
     "avista": "ou R$761,75 à vista",
-    "checkout": "https://app.zero7.com.br/checkout/bb0320",
+    "checkout": "https://app.zero7.com.br/checkout/56aa6e",
     "maxDias": "ilimitado*"
   },
   "expert": {
     "oldPrice": "R$ 4.867,00",
     "parcel": "12x R$121,68",
     "avista": "ou R$1.216,75 à vista",
-    "checkout": "https://app.zero7.com.br/checkout/5aecd4",
+    "checkout": "https://app.zero7.com.br/checkout/e9f225",
     "maxDias": "ilimitado*"
   },
   "master": {
     "oldPrice": "R$ 5.937,00",
     "parcel": "12x R$148,43",
     "avista": "ou R$1.484,25 à vista",
-    "checkout": "https://app.zero7.com.br/checkout/029d91",
+    "checkout": "https://app.zero7.com.br/checkout/bfc1cb",
     "maxDias": "ilimitado*"
   },
   "bit_trainee": {
     "oldPrice": "R$ 627,00",
     "parcel": "12x R$15,68",
     "avista": "ou R$156,75 à vista",
-    "checkout": "https://app.zero7.com.br/checkout/02aff1",
+    "checkout": "https://app.zero7.com.br/checkout/16b494",
     "maxDias": "ilimitado*"
   },
   "bit_junior": {
     "oldPrice": "R$ 917,00",
     "parcel": "12x R$22,93",
     "avista": "ou R$229,25 à vista",
-    "checkout": "https://app.zero7.com.br/checkout/ae55bc",
+    "checkout": "https://app.zero7.com.br/checkout/7bf565",
     "maxDias": "ilimitado*"
   }
   },
