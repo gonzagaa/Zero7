@@ -841,3 +841,124 @@ body section.planos .wrapper .swiper.mySwiper11 {
         font-size: var(--fs-900);
     }
 }
+
+/* ── Notebook (1080–1599): o card de 1920 em escala ─────────────────────
+   Pedido de dez/2026. Em 1280–1536 o card espremia (rótulo de chip 9,8 a
+   12,1px, selo em duas linhas, setas por cima do card do meio) e não cabia
+   na janela de um notebook. Aqui as medidas internas do card passam a ser
+   as do card de 1920 (584px) em escala, pela largura do próprio card:
+   --u vale 1px daquele card. O carrossel é o contêiner (o card não pode
+   medir o próprio padding em cqi) e mostra 3 cards com 60px entre eles
+   (global.js), então um card = (100cqi - 120px) / 3 e --u = isso / 584.
+   Pisos de leitura: rótulo 12px, valor 14px, CTA com 44px de toque.
+   Só o carrossel do Mini Índice (3 por vez); 1600+ não muda (regra 7:
+   refino, não reestruturação). */
+@media (min-width: 1080px) and (max-width: 1599.98px) {
+    section.planos .mySwiper4 {
+        container-type: inline-size;
+    }
+
+    section.planos .mySwiper4 .card {
+        --u: calc((100cqi - 120px) / 1752);
+        padding: calc(30 * var(--u)) calc(14 * var(--u)) calc(20 * var(--u));
+    }
+
+    section.planos .mySwiper4 .card .title {
+        padding: calc(10 * var(--u)) calc(30 * var(--u));
+    }
+
+    section.planos .mySwiper4 .card .title h3 {
+        font-size: max(20px, calc(30 * var(--u)));
+    }
+
+    /* selo numa linha só: sem quebra, e a letra é a que cabe na largura */
+    section.planos .mySwiper4 .card--copa .card-tarja {
+        top: calc(42 * var(--u));
+        left: calc(8 * var(--u));
+        right: calc(8 * var(--u));
+        padding: calc(8 * var(--u)) calc(8 * var(--u));
+        font-size: calc(14 * var(--u));
+        letter-spacing: .02em;
+        white-space: nowrap;
+    }
+
+    section.planos .mySwiper4 .card .topics {
+        margin-block: calc(50 * var(--u));
+        gap: calc(10 * var(--u));
+    }
+
+    /* grade e não coluna centrada: o valor fica na última linha e o rótulo
+       assenta em cima dele. Com rótulo de 1 e de 2 linhas na mesma fileira
+       (os chips da fileira têm a mesma altura), os valores seguem alinhados. */
+    section.planos .mySwiper4 .card .chip {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        padding: calc(12 * var(--u)) calc(4 * var(--u));
+        gap: calc(5 * var(--u));
+    }
+
+    /* rótulo a 12px no mínimo: no card estreito ele pode ir a duas linhas */
+    section.planos .mySwiper4 .card .chip__rotulo {
+        align-self: end;
+        font-size: max(12px, calc(13 * var(--u)));
+        white-space: normal;
+        text-wrap: balance;
+    }
+
+    section.planos .mySwiper4 .card .chip__valor {
+        font-size: max(14px, calc(16 * var(--u)));
+    }
+
+    section.planos .mySwiper4 .card .oldPrice {
+        font-size: max(14px, calc(16 * var(--u)));
+        margin-bottom: calc(15 * var(--u));
+    }
+
+    section.planos .mySwiper4 .card .price .js-price-parcel {
+        font-size: calc(50 * var(--u));
+    }
+
+    section.planos .mySwiper4 .card .price .js-price-parcel span,
+    section.planos .mySwiper4 .card .price .js-price-avista {
+        font-size: max(14px, calc(20 * var(--u)));
+    }
+
+    section.planos .mySwiper4 .card .price .js-price-avista span {
+        font-size: max(12px, calc(17 * var(--u)));
+    }
+
+    section.planos .mySwiper4 .card .js-plan-footnote {
+        margin-top: calc(14 * var(--u));
+        margin-bottom: calc(8 * var(--u));
+    }
+
+    section.planos .mySwiper4 .card .js-checkout {
+        --btn-h: max(44px, calc(70 * var(--u)));
+        --btn-fs: max(13px, calc(16 * var(--u)));
+        --btn-cap: max(36px, calc(63 * var(--u)));
+        --btn-in: calc(9 * var(--u));
+        --btn-pad: calc(36 * var(--u));
+        margin-top: calc(30 * var(--u));
+    }
+
+    /* setas no vão de 60px entre os cards, centradas nele, com 44px (o
+       alvo de toque): 8px de folga de cada lado, sem tocar borda nem
+       conteúdo. O centro do vão fica a um card + 30px da borda. */
+    section.planos .mySwiper4 .swiper-button-prev,
+    section.planos .mySwiper4 .swiper-button-next {
+        --btn-h: 44px;
+        width: 44px;
+        height: 44px;
+        margin-top: -22px;
+    }
+
+    section.planos .mySwiper4 .swiper-button-prev {
+        left: calc((100cqi - 120px) / 3 + 30px - 22px);
+        right: auto;
+    }
+
+    section.planos .mySwiper4 .swiper-button-next {
+        right: calc((100cqi - 120px) / 3 + 30px - 22px);
+        left: auto;
+    }
+}

@@ -382,6 +382,68 @@
     }
   }
 
+  /* ── Herói no notebook (1080–1599), dez/2026 ─────────────────────────
+     Em 1280×720, 1366×768 e 1536×864 o herói não cabia na janela: tudo
+     escalava só pela LARGURA (padding de 10%, texto a 30%, arte em 100%) e
+     o botão ficava 100–220px abaixo da dobra; o título quebrava diferente
+     do monitor. Aqui o herói é a composição de 1920 em escala: V é a
+     largura dela, a menor entre a do herói (100cqw) e a que a altura da
+     janela comporta. Medidas de 1920 em V: arte 1920×900 (largura V), topo
+     do h1 a 528/1920 de V abaixo do topo da arte (58,7% da altura dela —
+     o título no peito, abaixo do rosto), h1 de 61,92/1920 de V com 19,33em
+     de largura e a fatia da palavra em 4,535em (as razões do 1920: a quebra
+     sai igual, "O ECOSSISTEMA ACESSÍVEL / PARA OPERAR DAY TRADE."). O que
+     não escala: texto de apoio (16px) e botão. 0,2752 + 0,0645 = 0,3397 de
+     V é o que cresce com ela; os 251px fixos são o recuo do body (60), o
+     texto de apoio, o botão, os vãos e 24px de folga embaixo, e
+     (100vh - 251px) / 0,3397 = 2,944 × (100vh - 251px) é a maior V que cabe.
+     Com a arte mais estreita que a tela, as laterais apagam num degradê.
+     1600+ fica como está (a referência de 1920 não muda). */
+  @media (min-width: 1080px) and (max-width: 1599.98px) {
+    header#home {
+      container-type: inline-size;
+      padding-block: 0;
+    }
+
+    header#home .image picture img,
+    header#home .text {
+      --heroi-v: min(100cqw, (100vh - 251px) * 2.944);
+    }
+
+    header#home .image picture img {
+      width: var(--heroi-v);
+      left: calc(50% - var(--heroi-v) / 2);
+      right: auto;
+      -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to bottom, #000 60%, transparent), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+      mask-composite: intersect;
+    }
+
+    /* topo do h1 = 60px (recuo do body) + 0,2752 V; o h1 tem 1rem de margem */
+    header#home .text {
+      margin-top: calc(var(--heroi-v) * .2752 - 1rem);
+      margin-bottom: calc(var(--heroi-v) * .05);
+    }
+
+    header#home .content h1,
+    header#home .content h1 span {
+      font-size: calc(var(--heroi-v) * .03225);
+    }
+
+    header#home .content h1 {
+      width: 19.33em;
+    }
+
+    header#home .content h1 span {
+      min-width: 4.535em;
+    }
+
+    header#home .reveal-wrapper {
+      margin-bottom: -.1848em;
+    }
+  }
+
   /* ── Herói no celular e no tablet (fase 8) ─────────────────────────── */
   @media (max-width: 1079.98px) {
     /* H1 em três linhas no celular (fase 8, pedido do cliente): "O
