@@ -871,13 +871,14 @@ body section.planos .wrapper .swiper.mySwiper11 {
         font-size: max(20px, calc(30 * var(--u)));
     }
 
-    /* selo numa linha só: sem quebra, e a letra é a que cabe na largura */
+    /* selo numa linha só, a 12px (dez/2026: texto mais curto, "O plano dos
+       traders mais positivos" — ~22,9em, cabe nos ~284px da área a 1080) */
     section.planos .mySwiper4 .card--copa .card-tarja {
         top: calc(42 * var(--u));
         left: calc(8 * var(--u));
         right: calc(8 * var(--u));
         padding: calc(8 * var(--u)) calc(8 * var(--u));
-        font-size: calc(14 * var(--u));
+        font-size: 12px;
         letter-spacing: .02em;
         white-space: nowrap;
     }
@@ -960,5 +961,37 @@ body section.planos .wrapper .swiper.mySwiper11 {
     section.planos .mySwiper4 .swiper-button-next {
         right: calc((100cqi - 120px) / 3 + 30px - 22px);
         left: auto;
+    }
+}
+
+/* ── Janela baixa (≥1080 de largura, até 760 de altura), dez/2026 ──────
+   Num notebook de 1366×768 a janela útil tem ~615px e o card do meio não
+   cabia inteiro abaixo da tarja e da nav (faltavam ~55px). Aqui o card
+   fica mais compacto SÓ na altura: menos espaço entre os chips e o preço,
+   entre preço, nota e botão, e o CTA um pouco mais baixo (44px de toque
+   no mínimo). Nenhum texto diminui. --u é a unidade do card da faixa de
+   notebook; acima de 1600 ela não existe e vale 1px (o card de 1920).
+   1920×1080 (e a janela de 927px) fica de fora: 760 < 927. */
+@media (min-width: 1080px) and (max-height: 760px) {
+    section.planos .mySwiper4 .card {
+        padding-bottom: calc(10 * var(--u, 1px));
+    }
+
+    section.planos .mySwiper4 .card .topics {
+        margin-bottom: calc(12 * var(--u, 1px));
+    }
+
+    section.planos .mySwiper4 .card .oldPrice {
+        margin-bottom: calc(6 * var(--u, 1px));
+    }
+
+    section.planos .mySwiper4 .card .js-plan-footnote {
+        margin-top: calc(6 * var(--u, 1px));
+        margin-bottom: calc(2 * var(--u, 1px));
+    }
+
+    section.planos .mySwiper4 .card .js-checkout {
+        --btn-h: max(44px, calc(58 * var(--u, 1px)));
+        margin-top: calc(8 * var(--u, 1px));
     }
 }

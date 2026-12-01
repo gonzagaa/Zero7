@@ -2450,7 +2450,16 @@ justamente o que a NCS não foi desenhada para fazer.
    com o `.mySwiper4` como contêiner (3 cards e 60px de vão, do global.js).
    Pisos: rótulo de chip 12px (no card estreito vai a 2 linhas; o chip é
    grade e os valores da fileira ficam alinhados), valor 14px, CTA 44px.
-   Selo numa linha (nowrap, 14u: 8,9px em 1280, 9,6 em 1366, 10,9 em 1536).
+   Selo: texto "O plano dos traders mais positivos" (dez/2026, era "Nossos
+   traders mais positivos operam o plano Sênior"), 12px no mínimo e uma
+   linha de 360 em diante (12px no notebook, 12,5 de 1600 em diante); em 320
+   não cabe numa linha a 12px e quebra em duas. No celular ele já cobria o
+   topo dos rótulos da 1ª fileira de chips (23px no texto antigo; 13,6 agora,
+   28 em 320) — pendência, resolver muda a altura do card Sênior.
+   Janela baixa (≥1080 de largura e até 760 de altura): o card compacta só
+   espaços (chips→preço, preço→nota→botão, fundo) e o CTA vai a 58u (44px
+   no mínimo); nenhum texto diminui. Cabe inteiro em 1366×768 (janela de
+   615px, 5,7px de folga) e faltam 41px em 1280×720.
    Setas de 44px no centro do vão (um card + 30px da borda), fora dos cards.
    O herói da mesma faixa é a composição de 1920 em escala por uma largura
    V = min(100cqw, 2,944 × (100vh − 251px)): arte, topo do h1 (0,2752 V) e
@@ -2458,8 +2467,8 @@ justamente o que a NCS não foi desenhada para fazer.
    ALTURA; o h1 quebra como no 1920. Isso substitui, só nesta faixa, o h1
    congelado em 39,92/40px da fase 11. Janela = tela − 153px (Chrome com
    favoritos + barra do Windows): herói cabe em 1280×720, 1366×768,
-   1440×900 e 1536×864; o card inteiro cabe em 1440 e 1536, faltam 55px em
-   1366 e 94px em 1280. 1600+ e abaixo de 1080: retrato 0 mudados, e 1920
+   1440×900 e 1536×864; o card inteiro cabe em 1440 e 1536 (e, com a janela
+   baixa abaixo, em 1366). 1600+ e abaixo de 1080: retrato 0 mudados, e 1920
    com 0px de diff na página inteira.
 8. **Um commit por fase.** Nada de commits gigantes atravessando fases.
 9. Se algo que você ia mudar parecer intencional e não um erro, **pergunte antes**.

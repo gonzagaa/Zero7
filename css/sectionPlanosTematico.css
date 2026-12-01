@@ -396,7 +396,10 @@ background: linear-gradient(to bottom, #02060f, #0a121a);
 /* Bandeira do Brasil (backdrop do card COPA/Sênior) removida. */
 
 /* ===== Tarja de destaque dentro do card Sênior =====
-   "Nossos traders mais positivos operam esse plano" — dourado/laranja.
+   "O plano dos traders mais positivos" (dez/2026; era "Nossos traders mais
+   positivos operam o plano Sênior") — dourado/laranja. Uma linha e 12px no
+   mínimo em toda largura; abaixo de 360 o texto não cabe numa linha a 12px
+   e quebra em duas (ver o bloco do celular no fim deste arquivo).
    Posicionamento ABSOLUTE dentro do card: ocupa o espaço vazio entre o
    título "SÊNIOR" (que flutua com top:-4%) e o bloco .topics — assim NÃO
    soma altura ao card e ele mantém a mesma altura dos outros planos. */
@@ -505,5 +508,24 @@ body:where(.anima-ociosas) .planos .card--copa .card-tarja::after {
     .planos .card--copa .card-tarja,
     .planos .card--copa .card-tarja::before {
         animation: none;
+    }
+}
+
+/* Selo no celular e no tablet: 12px (eram 10px). O texto precisa de
+   ~22,9em com este espaçamento; a 360 a área do selo, com 0,8rem de
+   respiro lateral, tem ~282px, e ele cabe numa linha a 12px. Em 320 a área
+   é de ~242px e não cabe: ali ele quebra em duas, ainda a 12px. */
+@media (max-width: 1079.98px) {
+    .planos .card--copa .card-tarja {
+        font-size: 12px;
+        letter-spacing: .02em;
+        padding-inline: .8rem;
+        text-wrap: balance;
+    }
+}
+
+@media (min-width: 360px) and (max-width: 1079.98px) {
+    .planos .card--copa .card-tarja {
+        white-space: nowrap;
     }
 }
