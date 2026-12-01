@@ -98,60 +98,63 @@ A Política de Privacidade (`politica-de-privacidade/`, servida em `/home/politi
 3. Commit e push.
 4. TurboCloud: sincronize e faça o purge; depois `node scripts/producao.mjs https://zero7.com.br/home/`.
 
-## Publicação: o que sobe e o que NÃO sobe
+## Publicação: o que vai para o ar
 
-**Leia antes de publicar.** Não existe script nem configuração de deploy
-neste repositório — a publicação é manual, e esta lista é a única proteção
-contra subir o que não deve.
+**Leia antes de publicar.** Desde 06/10/2026 (regra 25 do AUDITORIA) o
+TurboCloud publica ESTE repositório: a raiz daqui vira `/home/` no servidor,
+e **tudo o que está commitado em `master` vai para o ar** na próxima
+sincronização. Não existe filtro de "o que sobe": o filtro é o que entra no
+commit.
 
-A raiz daqui vira `/home/` no servidor. **Sobe só isto:**
+O fluxo:
 
-```
-index.html
-.htaccess
-assets/
-css/
-script/          (MENOS o planos.json — ver abaixo)
-vendor/
-cert/
-pedido-registrado/
-dist/            (bundle e JS com hash — existe desde o lote A)
-llms.txt
-```
+1. Editar nesta pasta → `npm run build` → `npm run check` (verde).
+2. Commit e push (`master` → github.com/gonzagaa/Zero7). Push NÃO muda o
+   site.
+3. Sincronizar no painel do TurboCloud e fazer o purge. É aqui que o site
+   muda.
+4. `node scripts/producao.mjs https://zero7.com.br/home/`.
 
-**`script/planos.json` NUNCA sobe:** é o painel de campanha, editado
-DIRETO no servidor por outra pessoa (medido no lote F: o do ar difere do
-local). Sobrescrever = trocar a campanha ativa. O
-`scripts/deploy-pacote.mjs` monta o zip com estas regras e SONDA o
-resultado — use-o em vez de montar à mão.
+**`script/planos.json` é o painel de campanha** (preços, checkouts, modo
+ativo). Quem gere campanha edita, e ele vai para o ar como qualquer arquivo
+commitado (medido em 01/12/2026: o do ar é idêntico ao do repo). Antes de
+sincronizar, se houver chance de alguém ter mexido direto no servidor,
+compare o do ar com o do repo (`curl` + diff) — a sincronização publica o
+do repo.
 
-**NÃO sobe:**
+**O que fica fora do ar, e como:**
 
-| o quê | por quê |
+| o quê | como |
 |---|---|
-| `AUDITORIA-CONTEXTO.md`, `README.md` (qualquer `.md`) | documentação interna. A auditoria é, na prática, a lista de pontos fracos do site |
-| `comparacao.html`, `comparacao-perf.html` | páginas de revisão visual |
-| `scripts/` | o harness de medição (atenção: `script/`, sem "s", é o JS do site e **sobe**) |
-| `medidas/` | saídas do harness |
-| `shots/` | capturas e cache de rede |
-| `node_modules/`, `package.json`, `package-lock.json` | ferramentas de desenvolvimento |
-| `.vscode/`, `.git/`, `.gitignore` | editor e controle de versão. `.git/` exposto entrega o código e o histórico inteiros |
-| `backend/` | é uma função da Vercel (`backend-api-zero7.vercel.app`), publicada lá, não aqui |
-| `.env` de qualquer pasta | segredo |
+| `node_modules/`, `shots/`, `deploy/`, `medidas/*.json`, `medidas/retrato-*`, `.env*`, `handoff/` | `.gitignore`: nunca entram no commit |
+| qualquer `.md` (AUDITORIA, README, CLAUDE), `scripts/`, `medidas/`, `shots/`, `backend/`, `.vscode/`, `.git/`, `package*.json`, `comparacao*.html`, `dist/manifest.json`, `conteudo.html` das secundárias, `.gitignore`, `.env*` | estão no repo (ou podem estar), mas o `.htaccess` responde 404 |
+| `.htaccess` | 403 do próprio servidor |
 
-**Sobe, mas não faz efeito em `/home/`:** `llms.txt`. Ele só é lido na raiz
-do domínio. O `robots.txt` e o `sitemap.xml` que moravam aqui foram apagados
-pelo mesmo motivo — robots só vale na raiz, e aquele sitemap não estava
-declarado em lugar nenhum.
+O `.htaccess` é a rede de segurança: arquivo commitado que não casa com
+nenhum padrão dele fica PÚBLICO. Arquivo novo de ferramenta (sonda, log,
+rascunho) não se commita; se precisar commitar, confira que ele cai num
+padrão do `.htaccess`.
 
-**A rede de segurança:** o `.htaccess` responde 404 para os padrões de
-ferramenta da tabela acima, mesmo que eles subam por engano. Ela existe para o
-erro, não para substituir esta lista — e só funciona se o `.htaccess` subir.
+Medido em 01/12/2026, estão no repo e respondem 200 em `/home/`, sem
+conteúdo sensível: `.githooks/pre-commit`, `.gitattributes`, `robots.txt` e
+`sitemap.xml` (estes dois não valem em `/home/` — robots só é lido na raiz
+do domínio, e o sitemap não está declarado em lugar nenhum).
 
-Depois de publicar, conferir no ar:
+**Contrato com o robô de suporte (dez/2026):** ele lê do ar
+`/home/script/planos.json`, `/home/regulamento/` e a central de ajuda. URL e
+estrutura desses arquivos não mudam sem avisar o Gustavo antes.
+
+O `scripts/deploy-pacote.mjs` é do tempo da publicação manual (zip montado
+à mão e enviado ao servidor). Ele continua montando o zip e sondando o que
+entrou, e serve de plano B para um envio manual — mas ATENÇÃO: ele deixa o
+`planos.json` de fora por regra antiga; num envio manual, o `planos.json`
+do servidor é o que fica valendo.
+
+Depois de sincronizar, conferir no ar (o `producao.mjs` cobre o resto):
 
 ```
 /home/                             200, carrossel de planos e animações funcionando
+/home/script/planos.json           200, igual ao do repo
 /home/vendor/aos-2.3.1/aos.js      200
 /home/script/global.js             200
 /home/AUDITORIA-CONTEXTO.md        404

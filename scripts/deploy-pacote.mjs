@@ -38,7 +38,7 @@ if (suja) {
   process.exit(1);
 }
 
-const SOBE_RAIZ = ['index.html', '.htaccess', 'llms.txt'];
+const SOBE_RAIZ = ['index.html', '.htaccess'];
 const SOBE_PASTAS = ['assets', 'css', 'script', 'vendor', 'cert', 'pedido-registrado', 'dist'];
 const TARJA_REDUZIDA = /^assets\/tarjapopup\/TARJA MOBILE MARGEM TAMANHO REDUZIDO(-\d+)?\.avif$/;
 
