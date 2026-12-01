@@ -127,7 +127,7 @@ do repo.
 | o quê | como |
 |---|---|
 | `node_modules/`, `shots/`, `deploy/`, `medidas/*.json`, `medidas/retrato-*`, `.env*`, `handoff/` | `.gitignore`: nunca entram no commit |
-| qualquer `.md` (AUDITORIA, README, CLAUDE), `scripts/`, `medidas/`, `shots/`, `backend/`, `.vscode/`, `.git/`, `package*.json`, `comparacao*.html`, `dist/manifest.json`, `conteudo.html` das secundárias, `.gitignore`, `.env*` | estão no repo (ou podem estar), mas o `.htaccess` responde 404 |
+| qualquer `.md` (AUDITORIA, README, CLAUDE), `scripts/`, `medidas/`, `shots/`, `backend/`, `.vscode/`, `.git/`, `package*.json`, `comparacao*.html`, `dist/manifest.json`, `conteudo.html` das secundárias, `.githooks/`, `.gitignore`, `.gitattributes`, `.env*` | estão no repo (ou podem estar), mas o `.htaccess` responde 404 |
 | `.htaccess` | 403 do próprio servidor |
 
 O `.htaccess` é a rede de segurança: arquivo commitado que não casa com
@@ -135,10 +135,10 @@ nenhum padrão dele fica PÚBLICO. Arquivo novo de ferramenta (sonda, log,
 rascunho) não se commita; se precisar commitar, confira que ele cai num
 padrão do `.htaccess`.
 
-Medido em 01/12/2026, estão no repo e respondem 200 em `/home/`, sem
-conteúdo sensível: `.githooks/pre-commit`, `.gitattributes`, `robots.txt` e
-`sitemap.xml` (estes dois não valem em `/home/` — robots só é lido na raiz
-do domínio, e o sitemap não está declarado em lugar nenhum).
+`.githooks/` e `.gitattributes` respondiam 200 até 01/12/2026 e entraram
+no `.htaccess`. Ficam no ar, de propósito, `robots.txt` e `sitemap.xml`:
+não valem em `/home/` (robots só é lido na raiz do domínio, e o sitemap não
+está declarado em lugar nenhum), mas não fazem mal.
 
 **Contrato com o robô de suporte (dez/2026):** ele lê do ar
 `/home/script/planos.json`, `/home/regulamento/` e a central de ajuda. URL e

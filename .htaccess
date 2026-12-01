@@ -23,13 +23,13 @@
 <IfModule mod_alias.c>
   RedirectMatch 404 (?i)\.md$
   RedirectMatch 404 (?i)/comparacao[^/]*\.html?$
-  RedirectMatch 404 (?i)/(medidas|scripts|shots|node_modules|\.vscode|\.git|backend)(/|$)
+  RedirectMatch 404 (?i)/(medidas|scripts|shots|node_modules|\.vscode|\.git|\.githooks|backend)(/|$)
   RedirectMatch 404 (?i)/package(-lock)?\.json$
   RedirectMatch 404 (?i)/dist/manifest\.json$
   # o texto das secundárias é FONTE (o build injeta em <pasta>/index.html):
   # servido sozinho seria um fragmento sem estilo e conteúdo duplicado
   RedirectMatch 404 (?i)/(regulamento|politica-de-privacidade)/conteudo\.html$
-  RedirectMatch 404 (?i)/\.(gitignore|env)(\.[^/]*)?$
+  RedirectMatch 404 (?i)/\.(gitignore|gitattributes|env)(\.[^/]*)?$
 </IfModule>
 
 <IfModule mod_headers.c>
