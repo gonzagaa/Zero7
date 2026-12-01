@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HREF_PADRAO, hrefDaCampanha, trocarHrefTarja } from './lib/tarja.mjs';
-import { CUPOM_APROVADO, FUNDO_CLARO, contraste, cupomDaCampanha, markupCupom, trocarCupom } from './lib/cupom.mjs';
+import { CUPOM_APROVADO, FUNDO_CLARO, contraste, cupomDaCampanha, fonteDoBloco, markupCupom, trocarCupom } from './lib/cupom.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // base: o index.html de hoje com a tarja no padrão (vale com qualquer campanha no ar)
@@ -88,12 +88,33 @@ caso('sem "cupom": null (nada muda), e o index.html não é tocado', () => {
   assert.equal(cupomDaCampanha({ slug: 'x', cupom: null }), null);
   assert.equal(cupomDaCampanha(null), null);
 });
-caso('o cupom aprovado gera EXATAMENTE o bloco que está no index.html', () => {
-  const c = cupomDaCampanha({ cupom: CUPOM_APROVADO });
-  assert.ok(c && !c.erro);
+caso('o bloco do index.html é EXATAMENTE o gerado da fonte registrada nele', () => {
+  const fonte = fonteDoBloco(lido);
+  assert.ok(fonte, 'sem <!-- cupom:fonte {…} --> no bloco: gere pelo npm run tarja, não à mão');
+  const c = cupomDaCampanha({ cupom: fonte });
+  assert.ok(c && !c.erro, c && c.erro);
   const r = trocarCupom(lido, markupCupom(c));
   assert.equal(r.mudou, false, 'o markup entre as marcas difere do gerado — alguém editou à mão?');
   assert.equal(r.html, lido);
+});
+caso('o cupom aprovado de nov/2026 continua válido e registra a fonte', () => {
+  const c = cupomDaCampanha({ cupom: CUPOM_APROVADO });
+  assert.ok(c && !c.erro);
+  const m = markupCupom(c);
+  assert.deepEqual(fonteDoBloco(`<!-- cupom:inicio -->\n${m}\n<!-- cupom:fim -->`), CUPOM_APROVADO);
+});
+caso('fonte com "--" não fecha o comentário antes da hora', () => {
+  const f = { titulo: 'A -- B', subtitulo: 'x --> y' };
+  const m = markupCupom(cup(f));
+  assert.equal((m.match(/-->/g) || []).length, 1, 'só o fim do próprio comentário');
+  assert.deepEqual(fonteDoBloco(`<!-- cupom:inicio -->\n${m}\n<!-- cupom:fim -->`), f);
+});
+caso('pontuação colada num destaque não quebra separada dele', () => {
+  const m = markupCupom(cup({ titulo: 'T', subtitulo: 'no ==Trader Perfeito==. Conquiste (==60 mil==), fim' }));
+  assert.match(m, /<span class="cupom-z7__cola"><strong class="cupom-z7__d cupom-z7__d--1">[\s\S]*?<\/strong>\.<\/span> Conquiste /);
+  assert.match(m, /<span class="cupom-z7__cola">\(<strong class="cupom-z7__d cupom-z7__d--2">[\s\S]*?<\/strong>\),<\/span> fim/);
+  const sem = markupCupom(cup({ titulo: 'T', subtitulo: 'a ==sem sinal== aqui e ==b== . c' }));
+  assert.ok(!sem.includes('cupom-z7__cola'), 'sem sinal colado (ou com espaço antes dele) não há span');
 });
 caso('**negrito**, ==destaque== e \\n viram o markup certo', () => {
   const c = cup({ titulo: 'Título', subtitulo: '==Sem prazo== e **forte**\nlinha ==dois==' });
@@ -145,7 +166,7 @@ caso('troca só entre as marcas; sem as marcas, lança', () => {
   const [a, b] = [lido.indexOf('<!-- cupom:inicio -->'), r.html.indexOf('<!-- cupom:inicio -->')];
   assert.equal(r.html.slice(0, b), lido.slice(0, a), 'nada antes das marcas muda');
   assert.equal(r.html.slice(r.html.indexOf('<!-- cupom:fim -->')), lido.slice(lido.indexOf('<!-- cupom:fim -->')), 'nada depois das marcas muda');
-  const volta = trocarCupom(r.html, markupCupom(cupomDaCampanha({ cupom: CUPOM_APROVADO })));
+  const volta = trocarCupom(r.html, markupCupom(cupomDaCampanha({ cupom: fonteDoBloco(lido) })));
   assert.equal(volta.html, lido, 'volta byte a byte');
   assert.throws(() => trocarCupom('<html></html>', novo));
   assert.throws(() => trocarCupom('<!-- cupom:inicio --><!-- cupom:fim --><!-- cupom:inicio --><!-- cupom:fim -->', novo));

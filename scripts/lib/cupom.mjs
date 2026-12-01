@@ -13,8 +13,13 @@
 // desktop (no celular estreito o texto quebra sozinho). Texto, nunca HTML:
 // < > & " são escapados.
 //
+// Sinal colado num ==destaque== (". , ; : ! ? ) %" depois, "( « “" antes)
+// vai junto com ele, sem quebra de linha entre os dois (colarPontuacao).
+//
 // No index.html o componente fica entre <!-- cupom:inicio --> e
-// <!-- cupom:fim -->; trocarCupom mexe só ali.
+// <!-- cupom:fim -->; trocarCupom mexe só ali. A 1ª linha do bloco é
+// <!-- cupom:fonte {…} --> com o "cupom" que o gerou: o teste:tarja
+// regenera a partir dela e acusa edição à mão.
 
 export const MARCA_INICIO = '<!-- cupom:inicio -->';
 export const MARCA_FIM = '<!-- cupom:fim -->';
@@ -110,7 +115,44 @@ export function cupomDaCampanha(campanha) {
     if (paleta.contrastes.escuro < CONTRASTE_MIN) return { erro: `"cupom.cor" ${c.cor} é escura demais para o tema escuro (contraste ${paleta.contrastes.escuro.toFixed(2)}:1, mínimo ${CONTRASTE_MIN})`, dica: 'use uma cor mais clara; o tema claro é escurecido automaticamente' };
     if (paleta.contrastes.claro < CONTRASTE_MIN) return { erro: `"cupom.cor" ${c.cor} não chega a ${CONTRASTE_MIN}:1 no tema claro` };
   }
-  return { titulo: c.titulo.trim(), linhas: sub.linhas, cor: c.cor || null, paleta };
+  const fonte = { titulo: c.titulo.trim(), subtitulo: c.subtitulo, ...(c.cor ? { cor: c.cor } : {}) };
+  return { titulo: c.titulo.trim(), linhas: sub.linhas, cor: c.cor || null, paleta, fonte };
+}
+
+/* ---------------- pontuação colada num destaque ---------------- */
+// O destaque é inline-block: entre ele e um "." colado o navegador pode
+// quebrar a linha, e o sinal descia sozinho para o começo da linha seguinte
+// (trader-perfeito, dez/2026: ". Conquiste até…"). Sinal colado ANTES
+// (abre) ou DEPOIS (fecha) de um ==destaque==, sem espaço, vai junto com
+// ele num span sem quebra (.cupom-z7__cola, white-space: nowrap).
+const COLA_ANTES = /[(\[«“"'‘¿¡]+$/;
+const COLA_DEPOIS = /^[.,;:!?…)\]»”"'’%]+/;
+export function colarPontuacao(pedacos) {
+  const out = pedacos.map((p) => ({ ...p }));
+  for (let k = 0; k < out.length; k++) {
+    if (out[k].tipo !== 'destaque') continue;
+    const ant = out[k - 1], prox = out[k + 1];
+    const antes = ant && ant.tipo === 'texto' ? (ant.texto.match(COLA_ANTES) || [''])[0] : '';
+    const depois = prox && prox.tipo === 'texto' ? (prox.texto.match(COLA_DEPOIS) || [''])[0] : '';
+    if (antes) ant.texto = ant.texto.slice(0, -antes.length);
+    if (depois) prox.texto = prox.texto.slice(depois.length);
+    out[k].antes = antes;
+    out[k].depois = depois;
+  }
+  return out.filter((p) => p.tipo !== 'texto' || p.texto);
+}
+
+// A fonte do cupom vai num comentário no começo do bloco: o teste regenera o
+// bloco a partir dela e acusa edição à mão, com qualquer campanha no ar.
+const MARCA_FONTE = 'cupom:fonte';
+// < > & viram \u003c \u003e \u0026 (texto nunca vira HTML, nem no comentário)
+// e "--" vira "-\u002d" (não fecha o comentário antes da hora)
+const fonteComentario = (f) => `<!-- ${MARCA_FONTE} ${JSON.stringify(f).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/--/g, '-\\u002d')} -->`;
+export function fonteDoBloco(html) {
+  const ini = html.indexOf(MARCA_INICIO), fim = html.indexOf(MARCA_FIM);
+  if (ini < 0 || fim < ini) return null;
+  const m = html.slice(ini, fim).match(/<!-- cupom:fonte (\{[\s\S]*?\}) -->/);
+  return m ? JSON.parse(m[1]) : null;
 }
 
 /* ---------------- markup ---------------- */
@@ -121,16 +163,18 @@ export function markupCupom(cupom, indent = '          ') {
     if (p.tipo === 'texto') return t;
     if (p.tipo === 'negrito') return `<b class="cupom-z7__b">${t}</b>`;
     n++;
-    return `<strong class="cupom-z7__d cupom-z7__d--${n}"><span class="cupom-z7__dt">${t}</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">${t}</span></span></strong>`;
+    const d = `<strong class="cupom-z7__d cupom-z7__d--${n}"><span class="cupom-z7__dt">${t}</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">${t}</span></span></strong>`;
+    return p.antes || p.depois ? `<span class="cupom-z7__cola">${esc(p.antes || '')}${d}${esc(p.depois || '')}</span>` : d;
   };
   const estilo = cupom.paleta ? ` style="${Object.entries(cupom.paleta.vars).map(([k, v]) => `${k}:${v}`).join(';')}"` : '';
   const i = indent;
   return [
+    ...(cupom.fonte ? [`${i}${fonteComentario(cupom.fonte)}`] : []),
     `${i}<div class="cupom-z7" data-cupom${estilo}>`,
     `${i}  <p class="cupom-z7__titulo"><span class="cupom-z7__mask"><span class="cupom-z7__mi">${esc(cupom.titulo)}</span></span></p>`,
     `${i}  <span class="cupom-z7__filete" aria-hidden="true"><span class="cupom-z7__luz"></span></span>`,
     `${i}  <p class="cupom-z7__sub">`,
-    ...cupom.linhas.map((l) => `${i}    <span class="cupom-z7__linha">${l.map(pedaco).join('')}</span>`),
+    ...cupom.linhas.map((l) => `${i}    <span class="cupom-z7__linha">${colarPontuacao(l).map(pedaco).join('')}</span>`),
     `${i}  </p>`,
     // marcado antes da primeira pintura (quem chega por /home/#plan veria o
     // cupom pronto sumir para entrar); com movimento reduzido nada fica pendente

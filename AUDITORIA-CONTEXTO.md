@@ -2622,8 +2622,14 @@ justamente o que a NCS não foi desenhada para fazer.
     (css/cupom.css + script/cupom.js), fundo transparente, tema por
     variável no MESMO elemento (#plan.white = claro). O markup entre
     `<!-- cupom:inicio -->` e `<!-- cupom:fim -->` sai de
-    scripts/lib/cupom.mjs — não edite à mão: o teste:tarja compara o bloco
-    com o gerado. O campanha.json aceita `"cupom": { titulo, subtitulo,
+    scripts/lib/cupom.mjs — não edite à mão: o bloco começa com
+    `<!-- cupom:fonte {…} -->` (o "cupom" que o gerou) e o teste:tarja
+    regenera a partir dele e compara, com qualquer campanha no ar (até
+    dez/2026 o teste comparava com o cupom de novembro e quebrou na
+    primeira campanha nova). Sinal colado num ==destaque== (". , ; : ! ?
+    ) %" depois, "( « “" antes) vai num span .cupom-z7__cola com nowrap:
+    o destaque é inline-block e o "." descia sozinho para o começo da
+    linha seguinte (trader-perfeito). O campanha.json aceita `"cupom": { titulo, subtitulo,
     cor }` (**negrito**, ==destaque== no máx. 2, \n quebra a linha; cor
     #RRGGBB com o tema claro escurecido até 5,5:1 sobre o fundo medido) e
     o npm run tarja injeta; sem o bloco, nada muda. Animação só

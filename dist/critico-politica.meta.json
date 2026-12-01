@@ -1,10 +1,10 @@
 {
  "bundles": [
-  "dist/home.7ceb13d2.css",
+  "dist/home.81026e98.css",
   "dist/regulamento.f9c47e09.css"
  ],
  "hashes": {
-  "home": "7ceb13d2",
+  "home": "81026e98",
   "regulamento": "f9c47e09"
  },
  "bytes": 61330

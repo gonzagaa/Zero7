@@ -140,6 +140,12 @@
     font-weight: 800;
 }
 
+/* sinal colado num destaque (gerado por scripts/lib/cupom.mjs): sem quebra
+   entre eles, senão o "." descia sozinho para a linha de baixo */
+.planos .cupom-z7__cola {
+    white-space: nowrap;
+}
+
 /* destaque: degradê estático no texto + brilho por cima */
 .planos .cupom-z7__d {
     position: relative;
