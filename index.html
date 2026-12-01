@@ -646,7 +646,7 @@ html.lenis,html.lenis body{height:auto}
 
 <body id="body" class="smooth-scroll-wrapper home">
 
-  <!-- Tarja promo (timer resetando a cada 24h até 30/nov — datas em
+  <!-- Tarja promo (timer resetando a cada 24h até 31/dez — datas em
        prazosPromo, no script do countdown no fim da página). Para desativar,
        basta comentar este bloco: o script se desliga sozinho e o nav volta
        ao topo automaticamente. -->
@@ -2247,43 +2247,44 @@ html.lenis,html.lenis body{height:auto}
   <script>
 /* Countdown da tarja promo (.tarjaImage). O timer "reseta" a cada 24h: pega
    sempre o próximo prazo futuro de prazosPromo (um por dia, 23:59:59). Após
-   o último prazo (30/nov), tudo se desliga sozinho e o nav volta ao topo.
+   o último prazo (31/dez), tudo se desliga sozinho e o nav volta ao topo.
    Se o bloco .tarjaImage for comentado, o `if (!root) return` abaixo encerra
    o script sem efeito.
    Prazos = DADO de campanha, trazidos do ar em 01/10 (campanha PROFIT,
-   out/2026) — a LÓGICA abaixo não muda (regra 5). */
+   out/2026); dezembro (01/12 a 31/12) entrou em 01/12 — a LÓGICA abaixo não muda (regra 5). */
 (() => {
 const prazosPromo = [
-  new Date("2026-11-01T23:59:59-03:00"),
-  new Date("2026-11-02T23:59:59-03:00"),
-  new Date("2026-11-03T23:59:59-03:00"),
-  // 04/11 pulado (pedido do cliente): o prazo de hoje vira o de 05/11, com mais de 24 h
-  new Date("2026-11-05T23:59:59-03:00"),
-  new Date("2026-11-06T23:59:59-03:00"),
-  new Date("2026-11-07T23:59:59-03:00"),
-  new Date("2026-11-08T23:59:59-03:00"),
-  new Date("2026-11-09T23:59:59-03:00"),
-  new Date("2026-11-10T23:59:59-03:00"),
-  new Date("2026-11-11T23:59:59-03:00"),
-  new Date("2026-11-12T23:59:59-03:00"),
-  new Date("2026-11-13T23:59:59-03:00"),
-  new Date("2026-11-14T23:59:59-03:00"),
-  new Date("2026-11-15T23:59:59-03:00"),
-  new Date("2026-11-16T23:59:59-03:00"),
-  new Date("2026-11-17T23:59:59-03:00"),
-  new Date("2026-11-18T23:59:59-03:00"),
-  new Date("2026-11-19T23:59:59-03:00"),
-  new Date("2026-11-20T23:59:59-03:00"),
-  new Date("2026-11-21T23:59:59-03:00"),
-  new Date("2026-11-22T23:59:59-03:00"),
-  new Date("2026-11-23T23:59:59-03:00"),
-  new Date("2026-11-24T23:59:59-03:00"),
-  new Date("2026-11-25T23:59:59-03:00"),
-  new Date("2026-11-26T23:59:59-03:00"),
-  new Date("2026-11-27T23:59:59-03:00"),
-  new Date("2026-11-28T23:59:59-03:00"),
-  new Date("2026-11-29T23:59:59-03:00"),
-  new Date("2026-11-30T23:59:59-03:00"),
+  new Date("2026-12-01T23:59:59-03:00"),
+  new Date("2026-12-02T23:59:59-03:00"),
+  new Date("2026-12-03T23:59:59-03:00"),
+  new Date("2026-12-04T23:59:59-03:00"),
+  new Date("2026-12-05T23:59:59-03:00"),
+  new Date("2026-12-06T23:59:59-03:00"),
+  new Date("2026-12-07T23:59:59-03:00"),
+  new Date("2026-12-08T23:59:59-03:00"),
+  new Date("2026-12-09T23:59:59-03:00"),
+  new Date("2026-12-10T23:59:59-03:00"),
+  new Date("2026-12-11T23:59:59-03:00"),
+  new Date("2026-12-12T23:59:59-03:00"),
+  new Date("2026-12-13T23:59:59-03:00"),
+  new Date("2026-12-14T23:59:59-03:00"),
+  new Date("2026-12-15T23:59:59-03:00"),
+  new Date("2026-12-16T23:59:59-03:00"),
+  new Date("2026-12-17T23:59:59-03:00"),
+  new Date("2026-12-18T23:59:59-03:00"),
+  new Date("2026-12-19T23:59:59-03:00"),
+  new Date("2026-12-20T23:59:59-03:00"),
+  new Date("2026-12-21T23:59:59-03:00"),
+  new Date("2026-12-22T23:59:59-03:00"),
+  new Date("2026-12-23T23:59:59-03:00"),
+  new Date("2026-12-24T23:59:59-03:00"),
+  new Date("2026-12-25T23:59:59-03:00"),
+  new Date("2026-12-26T23:59:59-03:00"),
+  new Date("2026-12-27T23:59:59-03:00"),
+  new Date("2026-12-28T23:59:59-03:00"),
+  new Date("2026-12-29T23:59:59-03:00"),
+  new Date("2026-12-30T23:59:59-03:00"),
+  new Date("2026-12-31T23:59:59-03:00"),
 ];
 
   const root = document.getElementById("countdownPromo");
