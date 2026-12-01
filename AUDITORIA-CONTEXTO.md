@@ -2601,6 +2601,22 @@ justamente o que a NCS não foi desenhada para fazer.
     do CSS: mudar a proporção da tarja é OUTRA tarefa (tarjaImage.css,
     regras 17/21, e scripts/lib/tarja.mjs juntos). Prazos do contador só
     com --contador e só as datas de prazosPromo (regra 5).
+    **`--regua-troca N`** (dez/2026): a prova visual reprova se o pôster e
+    o quadro 0 do vídeo, pintados no navegador no instante da troca,
+    diferem mais que 1% (MAE). Por que existe: na trader-perfeito (fundo
+    verde-limão chapado, ~#BEF227) o Chromium mostrou o VP9 ~6 níveis mais
+    azul que o AVIF (B 85 × 79; R e G iguais), dando 1,30–1,38% nas
+    quatro larguras — com o ARQUIVO certo: fora do navegador pôster ×
+    quadro 0 = 0,44–0,49%, o pôster bate com o master (B 78,8 × 79,6) e
+    as etiquetas de cor são as mesmas BT.709 das tarjas que passaram. A
+    olho, a troca não se vê. A opção amplia a régua SÓ naquela rodada,
+    com 1 < N ≤ 2; o padrão segue 1% e a emenda do loop não muda. Quando
+    usar: só depois de uma prova que reprovou APENAS nesse diff, com o
+    desvio uniforme de cor (não deslocamento, corte ou quadro errado),
+    shots pôster × quadro 0 conferidos a olho e aprovação de quem pediu
+    a tarja. O resumo da ingestão e o medidas/tarja-video-*-visual.json
+    registram a régua usada. Não use para cobrir arte com movimento no
+    quadro 0 nem pôster de outro quadro: isso se corrige na arte.
     **Cupom do #plan em HTML** (nov/2026, aprovado numa página de teste no
     celular): o par de imagens .cupom-wrap virou o componente .cupom-z7
     (css/cupom.css + script/cupom.js), fundo transparente, tema por

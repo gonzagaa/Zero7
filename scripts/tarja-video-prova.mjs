@@ -1,6 +1,6 @@
 // Sonda da tarja em vídeo (troca imagem → vídeo, out/2026).
 //
-//   node scripts/tarja-video-prova.mjs <rótulo> [rede|cenarios|visual|iphone|tudo] [cargas=9]
+//   node scripts/tarja-video-prova.mjs <rótulo> [rede|cenarios|visual|iphone|tudo] [cargas=9] [régua-troca=1]
 //
 // rede      — protocolo do perf.mjs (cache frio, terceiros liberados, rede
 //             `lento` + CPU 4×, asserção de carga, N cargas) em 390 e 1474,
@@ -16,7 +16,8 @@
 // visual    — em 390/1079/1366/1920: pôster (camada do vídeo escondida na
 //             captura), vídeo rodando (opacidade 1) e o quadro 0 pintado
 //             por cima do pôster. Caixa idêntica e diff pôster × quadro 0
-//             no instante da troca (régua: ≤ 1%).
+//             no instante da troca (régua: ≤ 1%; a ingestão pode ampliar
+//             até 2% com --regua-troca — AUDITORIA, regra 26).
 //
 // iphone    — iPhone 14 emulado no WebKit (motor do Safari) e, se ele não
 //             abrir na máquina, no Chromium com a UA do iPhone e sem
@@ -33,9 +34,13 @@ import { iniciarServidor } from './lib/servidor.mjs';
 import { conferirCarga } from './lib/pagina.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const [rotulo, modo = 'tudo', cargasArg] = process.argv.slice(2);
-if (!rotulo) { console.error('uso: node scripts/tarja-video-prova.mjs <rótulo> [rede|cenarios|visual|iphone|tudo] [cargas]'); process.exit(1); }
+const [rotulo, modo = 'tudo', cargasArg, reguaArg] = process.argv.slice(2);
+if (!rotulo) { console.error('uso: node scripts/tarja-video-prova.mjs <rótulo> [rede|cenarios|visual|iphone|tudo] [cargas] [régua-troca %]'); process.exit(1); }
 const CARGAS = Number(cargasArg || 9);
+// régua do diff pôster × quadro 0 no instante da troca: 1% por padrão; a
+// ingestão só passa outra com --regua-troca (1 < N ≤ 2, ver AUDITORIA regra 26)
+const REGUA_TROCA = reguaArg ? Number(String(reguaArg).replace(',', '.')) : 1;
+if (!(REGUA_TROCA >= 1 && REGUA_TROCA <= 2)) { console.error(`régua de troca inválida: ${reguaArg} (1 a 2)`); process.exit(1); }
 const SAIDA = 'medidas';
 fs.mkdirSync(SAIDA, { recursive: true });
 
@@ -335,7 +340,7 @@ async function modoVisual(nav, url) {
     const mesmaCaixa = linha.caixaVideo && ['x', 'y', 'w', 'h'].every((k) => Math.abs(linha.caixaVideo[k] - caixa[k]) <= 0.5);
     if (!linha.tocou) reprova(`visual ${largura}: o vídeo não chegou a tocar`);
     else if (!mesmaCaixa) reprova(`visual ${largura}: caixa do vídeo ≠ caixa do pôster`);
-    else if (!linha.diffTroca || linha.diffTroca.erro || linha.diffTroca.maePct > 1) reprova(`visual ${largura}: diff pôster × quadro 0 ${JSON.stringify(linha.diffTroca)} (régua ≤ 1%)`);
+    else if (!linha.diffTroca || linha.diffTroca.erro || linha.diffTroca.maePct > REGUA_TROCA) reprova(`visual ${largura}: diff pôster × quadro 0 ${JSON.stringify(linha.diffTroca)} (régua ≤ ${REGUA_TROCA}%${REGUA_TROCA !== 1 ? ', ampliada por --regua-troca' : ''})`);
     console.log(`  ${largura}px caixa ${JSON.stringify(caixa)}${linha.caixaVideo ? ' | vídeo ' + JSON.stringify(linha.caixaVideo) : ''}${'tocou' in linha ? ' | tocou=' + linha.tocou : ''}${linha.diffTroca ? ` | quadro em ${linha.mediaTimeTroca}s | diff pôster×quadro0 ` + JSON.stringify(linha.diffTroca) : ''}`);
     await ctx.close();
   }
@@ -446,7 +451,7 @@ try {
   const modos = modo === 'tudo' ? ['rede', 'cenarios', 'visual', 'iphone'] : [modo];
   for (const m of modos) {
     const r = m === 'rede' ? await modoRede(nav, servidor.url) : m === 'cenarios' ? await modoCenarios(nav, servidor.url) : m === 'iphone' ? await modoIphone(servidor.url) : await modoVisual(nav, servidor.url);
-    fs.writeFileSync(path.join(SAIDA, `tarja-video-${rotulo}-${m}.json`), JSON.stringify(r, null, 1));
+    fs.writeFileSync(path.join(SAIDA, `tarja-video-${rotulo}-${m}.json`), JSON.stringify(m === 'visual' ? { reguaTroca: REGUA_TROCA, larguras: r } : r, null, 1));
   }
 } finally {
   await nav.close();

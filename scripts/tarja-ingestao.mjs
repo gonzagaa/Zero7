@@ -1,6 +1,6 @@
 // Troca da tarja em vídeo num comando só (regra 26).
 //
-//   npm run tarja -- <pasta> [--contador] [--cargas N]
+//   npm run tarja -- <pasta> [--contador] [--cargas N] [--regua-troca N]
 //   npm run tarja -- <pasta> --ensaio <saída>     (só passos 1 e 2, fora do site)
 //
 // <pasta> é a da campanha, como o designer entrega:
@@ -39,6 +39,13 @@
 //   5. resumo: pesos, emenda, o que mudou no index.html. O COMMIT É DE QUEM
 //      RODOU: nada aqui commita nem faz push.
 //
+// --regua-troca N: amplia a régua do diff pôster × quadro 0 na troca (passo 4,
+// visual) de 1% para N%, com 1 < N ≤ 2, SÓ nesta rodada. Existe para arte
+// de cor chapada muito saturada (o verde-limão da trader-perfeito, dez/2026),
+// em que o Chromium mostra o VP9 alguns níveis fora do AVIF mesmo com o
+// arquivo certo. Use só com a troca conferida a olho e aprovada; fica no
+// resumo. Ver AUDITORIA, regra 26.
+//
 // --ensaio <saída>: valida e encoda para <saída>, sem tocar no site e sem a
 // recusa de slug (serve para provar que o encode reproduz o que está no ar).
 import { spawnSync } from 'node:child_process';
@@ -61,6 +68,7 @@ const flag = (nome) => { const i = argv.indexOf(nome); if (i >= 0) { argv.splice
 const ENSAIO = opc('--ensaio', null);
 const CARGAS = opc('--cargas', '5');
 const CONTADOR = flag('--contador');
+const REGUA_TROCA_ARG = opc('--regua-troca', null);
 const PASTA = argv[0] ? path.resolve(argv[0]) : null;
 
 const passo = (n, titulo) => console.log(`\n━━ ${n}. ${titulo}`);
@@ -78,7 +86,11 @@ function rodar(bin, args, { binario = false, herda = false } = {}) {
 const git = (...a) => rodar('git', a);
 const kb = (b) => (b / 1024).toFixed(1) + ' KB';
 
-if (!PASTA) aborta('falta a pasta da campanha', 'uso: npm run tarja -- <pasta> [--contador] [--cargas N] | npm run tarja -- <pasta> --ensaio <saída>');
+if (!PASTA) aborta('falta a pasta da campanha', 'uso: npm run tarja -- <pasta> [--contador] [--cargas N] [--regua-troca N] | npm run tarja -- <pasta> --ensaio <saída>');
+
+// régua da troca pôster → vídeo: 1% sempre; --regua-troca só amplia, até 2%
+const REGUA_TROCA = REGUA_TROCA_ARG === null ? 1 : Number(String(REGUA_TROCA_ARG).replace(',', '.'));
+if (REGUA_TROCA_ARG !== null && !(REGUA_TROCA > 1 && REGUA_TROCA <= 2)) aborta(`--regua-troca ${REGUA_TROCA_ARG}: tem que ser maior que 1 e no máximo 2 (%)`, 'a régua padrão é 1%; ver AUDITORIA, regra 26');
 
 /* ================================ 1 ================================ */
 passo(1, `valida ${PASTA}`);
@@ -269,6 +281,7 @@ if (campanha.fim) {
     } else contadorResumo = `prazosPromo NÃO aplicado (diff acima) — rode de novo com --contador para aplicar`;
   }
   linha(contadorResumo);
+linha(REGUA_TROCA === 1 ? 'régua da troca pôster → vídeo: 1% (padrão)' : `régua da troca pôster → vídeo: ${REGUA_TROCA}% (AMPLIADA por --regua-troca; padrão 1% — AUDITORIA, regra 26)`);
 }
 fs.writeFileSync(arqHtml, html);
 limpar = () => {
@@ -292,7 +305,7 @@ const add = git('add', '-A', '--', 'index.html', 'dist', ...arquivosNovos.map((f
 if (!add.ok) aborta(`git add falhou: ${add.err}`);
 if (!npm('check').ok) aborta('npm run check falhou — ver acima');
 const rotulo = `tarja-${slug}`;
-const prova = rodar(process.execPath, ['scripts/tarja-video-prova.mjs', rotulo, 'tudo', CARGAS], { herda: true });
+const prova = rodar(process.execPath, ['scripts/tarja-video-prova.mjs', rotulo, 'tudo', CARGAS, String(REGUA_TROCA)], { herda: true });
 if (!prova.ok) aborta('a prova da tarja reprovou — ver acima', `shots em shots/tarja-video-${rotulo}/, medidas em medidas/tarja-video-${rotulo}-*.json`);
 conferirHead();
 limpar = null;
