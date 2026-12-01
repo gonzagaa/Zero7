@@ -281,7 +281,6 @@ if (campanha.fim) {
     } else contadorResumo = `prazosPromo NÃO aplicado (diff acima) — rode de novo com --contador para aplicar`;
   }
   linha(contadorResumo);
-linha(REGUA_TROCA === 1 ? 'régua da troca pôster → vídeo: 1% (padrão)' : `régua da troca pôster → vídeo: ${REGUA_TROCA}% (AMPLIADA por --regua-troca; padrão 1% — AUDITORIA, regra 26)`);
 }
 fs.writeFileSync(arqHtml, html);
 limpar = () => {
@@ -327,6 +326,7 @@ console.log(dif.map((l) => '     ' + l.trim()).join('\n'));
 linha(hrefResumo);
 linha(cupomResumo);
 linha(contadorResumo);
+linha(REGUA_TROCA === 1 ? 'régua da troca pôster → vídeo: 1% (padrão)' : `régua da troca pôster → vídeo: ${REGUA_TROCA}% (AMPLIADA por --regua-troca; padrão 1% — AUDITORIA, regra 26)`);
 
 const referenciados = new Set([...html.matchAll(/tarjapopup\/(tarja-[^"']+)/g)].map((m) => m[1]));
 const orfaos = fs.readdirSync(ASSETS).filter((f) => /^tarja-.+-(desk|mob)(\.webm|\.mp4|-poster\.avif)$/.test(f) && !referenciados.has(f));
