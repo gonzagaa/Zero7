@@ -515,12 +515,39 @@ body:where(.anima-ociosas) .planos .card--copa .card-tarja::after {
    ~22,9em com este espaçamento; a 360 a área do selo, com 0,8rem de
    respiro lateral, tem ~282px, e ele cabe numa linha a 12px. Em 320 a área
    é de ~242px e não cabe: ali ele quebra em duas, ainda a 12px. */
+/* No celular o selo sai do absolute e entra no fluxo do card, entre o
+   título e os chips (dez/2026): absoluto, ele cobria o topo da 1ª fileira
+   de chips em toda largura de 320 a 1079 (13,6px; 28px em 320, onde quebra
+   em duas linhas). Em fluxo ele reserva o próprio espaço e os chips descem.
+   O card Sênior fica mais alto e os outros acompanham — o Swiper estica os
+   slides até o mais alto, então a fileira segue alinhada. O topo do selo
+   fica onde estava (3rem do padding + 1,2rem = os 4,2rem do absolute). O
+   ::before/::after continuam presos nele (position: relative). */
 @media (max-width: 1079.98px) {
     .planos .card--copa .card-tarja {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        align-self: stretch;
+        margin: 1.2rem .3rem 0;
+
         font-size: 12px;
         letter-spacing: .02em;
         padding-inline: .8rem;
         text-wrap: balance;
+    }
+
+    .planos .card--copa .topics {
+        margin-top: 1.6rem;
+    }
+
+    /* o Swiper dá height: 100% aos slides, o que desliga o stretch do flex
+       e cada card ficava da altura do próprio conteúdo (o Sênior, com o
+       selo, 26px mais alto). height: auto devolve o stretch: os cards do
+       carrossel ficam todos da altura do mais alto. */
+    .planos .mySwiper4 .swiper-slide {
+        height: auto;
     }
 }
 

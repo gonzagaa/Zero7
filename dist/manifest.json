@@ -1,7 +1,7 @@
 {
  "gerado_por": "scripts/build.mjs",
  "fontes": {
-  "css (36 arquivos)": "dist/home.c92f4779.css",
+  "css (36 arquivos)": "dist/home.97be2e19.css",
   "script/global.js": "dist/script/global.38417c2f.js",
   "script/4selet.js": "dist/script/4selet.40684e8a.js",
   "script/blackPlanos.js": "dist/script/blackPlanos.bcbaae1a.js",
@@ -42,7 +42,7 @@
    "hash": "69f57d93"
   }
  },
- "css": "dist/home.c92f4779.css",
+ "css": "dist/home.97be2e19.css",
  "criticoDesatualizado": false,
  "criticoRegulamentoDesatualizado": false,
  "regulamento": {

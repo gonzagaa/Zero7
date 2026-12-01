@@ -2453,9 +2453,11 @@ justamente o que a NCS não foi desenhada para fazer.
    Selo: texto "O plano dos traders mais positivos" (dez/2026, era "Nossos
    traders mais positivos operam o plano Sênior"), 12px no mínimo e uma
    linha de 360 em diante (12px no notebook, 12,5 de 1600 em diante); em 320
-   não cabe numa linha a 12px e quebra em duas. No celular ele já cobria o
-   topo dos rótulos da 1ª fileira de chips (23px no texto antigo; 13,6 agora,
-   28 em 320) — pendência, resolver muda a altura do card Sênior.
+   não cabe numa linha a 12px e quebra em duas. No celular (<1080) o selo
+   está no FLUXO do card, entre o título e os chips (era absolute e cobria o
+   topo da 1ª fileira em toda largura de 320 a 1079); o Sênior fica ~26px
+   mais alto e o carrossel estica os outros cards até ele (.swiper-slide
+   height: auto).
    Janela baixa (≥1080 de largura e até 760 de altura): o card compacta só
    espaços (chips→preço, preço→nota→botão, fundo) e o CTA vai a 58u (44px
    no mínimo); nenhum texto diminui. Cabe inteiro em 1366×768 (janela de
