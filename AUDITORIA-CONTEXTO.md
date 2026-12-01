@@ -2445,6 +2445,22 @@ justamente o que a NCS não foi desenhada para fazer.
    destacado em dourado com o selo, specs em chips, preço com o parcelado como número
    herói, CTA de largura total. Essa seção converte bem e o cliente gosta dela.
    Refino sim, reestruturação não.
+   **Notebook (1080–1599, dez/2026, 1bfe195):** o card do Mini Índice é o de
+   1920 (584px) em escala pela largura dele — `--u` = (100cqi − 120px) / 1752,
+   com o `.mySwiper4` como contêiner (3 cards e 60px de vão, do global.js).
+   Pisos: rótulo de chip 12px (no card estreito vai a 2 linhas; o chip é
+   grade e os valores da fileira ficam alinhados), valor 14px, CTA 44px.
+   Selo numa linha (nowrap, 14u: 8,9px em 1280, 9,6 em 1366, 10,9 em 1536).
+   Setas de 44px no centro do vão (um card + 30px da borda), fora dos cards.
+   O herói da mesma faixa é a composição de 1920 em escala por uma largura
+   V = min(100cqw, 2,944 × (100vh − 251px)): arte, topo do h1 (0,2752 V) e
+   h1 (0,03225 V, 19,33em, fatia da palavra 4,535em) escalam também pela
+   ALTURA; o h1 quebra como no 1920. Isso substitui, só nesta faixa, o h1
+   congelado em 39,92/40px da fase 11. Janela = tela − 153px (Chrome com
+   favoritos + barra do Windows): herói cabe em 1280×720, 1366×768,
+   1440×900 e 1536×864; o card inteiro cabe em 1440 e 1536, faltam 55px em
+   1366 e 94px em 1280. 1600+ e abaixo de 1080: retrato 0 mudados, e 1920
+   com 0px de diff na página inteira.
 8. **Um commit por fase.** Nada de commits gigantes atravessando fases.
 9. Se algo que você ia mudar parecer intencional e não um erro, **pergunte antes**.
 
