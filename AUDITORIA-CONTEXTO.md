@@ -2656,7 +2656,18 @@ justamente o que a NCS não foi desenhada para fazer.
     primeira campanha nova). Sinal colado num ==destaque== (". , ; : ! ?
     ) %" depois, "( « “" antes) vai num span .cupom-z7__cola com nowrap:
     o destaque é inline-block e o "." descia sozinho para o começo da
-    linha seguinte (trader-perfeito). O campanha.json aceita `"cupom": { titulo, subtitulo,
+    linha seguinte (trader-perfeito). **Botão "info" + popup** (dez/2026):
+    `cupom.info` { rotulo, titulo, texto, nota, fim } gera, abaixo do
+    subtítulo, um <button aria-haspopup="dialog"> (verde do tema: --cz-d2 no
+    escuro, --cz-d1 no claro; 44px) e um <dialog> no padrão da Central de
+    Ajuda (showModal; X e "Entendi" fecham por <form method="dialog">; Esc
+    nativo; clique fora, scroll travado e foco de volta no script/cupom.js,
+    ANTES da saída de movimento reduzido). Fim: data-fim no botão; o inline
+    do cupom esconde botão e remove o popup se a data passou (antes da 1ª
+    pintura, sem shift) e o cupom.js derruba na hora com a página aberta
+    (setTimeout só abaixo de 24 dias). Data mockada: window.__cupomInfoNow,
+    como o __veuNow (regra 29). Na carga só entra o listener; abrir não faz
+    requisição. O campanha.json aceita `"cupom": { titulo, subtitulo,
     cor }` (**negrito**, ==destaque== no máx. 2, \n quebra a linha; cor
     #RRGGBB com o tema claro escurecido até 5,5:1 sobre o fundo medido) e
     o npm run tarja injeta; sem o bloco, nada muda. Animação só

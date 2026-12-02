@@ -590,8 +590,8 @@ html.lenis,html.lenis body{height:auto}
 [data-aos=fade-down]{transform:translate3d(0,-100px,0)}
 [data-aos=fade-right]{transform:translate3d(-100px,0,0)}
 [data-aos=fade-up-left]{transform:translate3d(100px,100px,0)}</style>
-  <link rel="stylesheet" href="./dist/home.54379a73.css" media="print" onload="this.media='all';this.onload=null">
-  <noscript><link rel="stylesheet" href="./dist/home.54379a73.css"></noscript>
+  <link rel="stylesheet" href="./dist/home.cb4fcf2f.css" media="print" onload="this.media='all';this.onload=null">
+  <noscript><link rel="stylesheet" href="./dist/home.cb4fcf2f.css"></noscript>
 
   <!-- C4: preconnect para os terceiros que restam na janela inicial
        (jquery, lenis/ionicons no unpkg, gsap/countUp no cdnjs) — 1 RTT
@@ -1250,7 +1250,7 @@ html.lenis,html.lenis body{height:auto}
                entre as marcas sai de scripts/lib/cupom.mjs: troque pelo bloco
                "cupom" do campanha.json (npm run tarja), não à mão. -->
           <!-- cupom:inicio -->
-          <!-- cupom:fonte {"titulo":"75% OFF","subtitulo":"+ participação no desafio ==Trader Perfeito==.\nConquiste até ==60 mil em margem==.","cor":"#BEF227"} -->
+          <!-- cupom:fonte {"titulo":"75% OFF","subtitulo":"+ participação no desafio ==Trader Perfeito==.\nConquiste até ==60 mil em margem==.","cor":"#BEF227","info":{"rotulo":"Como funciona o desafio","titulo":"Como funciona o Desafio Trader Perfeito","texto":"Se você adquirir qualquer plano da Zero7 de **1º a 14 de dezembro**, pode participar do Desafio Trader Perfeito. A participação é opcional.\nPara concluir o desafio, você precisa passar na Avaliação em **5 dias**. Depois, tem **10 dias** para construir a margem e ser aprovado na Incubadora.\nAo concluir as duas etapas, você ganha o direito de voltar diretamente à Conta Real **até duas vezes, sem custo**, caso atinja o limite máximo de perda da conta aprovada no desafio.","nota":"Observação: Os critérios do desafio valem apenas para o prêmio. Mesmo que você não os cumpra, sua avaliação segue normalmente, com prazo ilimitado e as mesmas regras do plano.","fim":"2026-12-14T23:59:59-03:00"}} -->
           <div class="cupom-z7" data-cupom style="--cze-d1:#DBF888;--cze-d2:#BEF227;--cze-f0:#A2CE21;--cze-f1:#BEF227;--cze-f2:#DBF888;--cze-glow:rgb(190 242 39 / 0.55);--cze-glow2:rgb(190 242 39 / 0.25);--czc-d1:#526811;--czc-d2:#42550E;--czc-f0:#85A91B;--czc-f1:#A7D522;--czc-f2:#D5F773;--czc-glow:rgb(167 213 34 / 0.45);--czc-glow2:rgb(167 213 34 / 0.18)">
             <p class="cupom-z7__titulo"><span class="cupom-z7__mask"><span class="cupom-z7__mi">75% OFF</span></span></p>
             <span class="cupom-z7__filete" aria-hidden="true"><span class="cupom-z7__luz"></span></span>
@@ -1258,7 +1258,21 @@ html.lenis,html.lenis body{height:auto}
               <span class="cupom-z7__linha">+ participação no desafio <span class="cupom-z7__cola"><strong class="cupom-z7__d cupom-z7__d--1"><span class="cupom-z7__dt">Trader Perfeito</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">Trader Perfeito</span></span></strong>.</span></span>
               <span class="cupom-z7__linha">Conquiste até <span class="cupom-z7__cola"><strong class="cupom-z7__d cupom-z7__d--2"><span class="cupom-z7__dt">60 mil em margem</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">60 mil em margem</span></span></strong>.</span></span>
             </p>
-            <script>(function(c){if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)c.setAttribute('data-anim','pendente')})(document.currentScript.parentNode)</script>
+            <button type="button" class="cupom-z7__info" data-cupom-info data-fim="2026-12-14T23:59:59-03:00" aria-haspopup="dialog" aria-controls="cupom-info"><svg class="cupom-z7__info-ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 8.6v5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="5.9" r="1.1" fill="currentColor"/></svg><span>Como funciona o desafio</span></button>
+            <dialog class="cupom-info" id="cupom-info" aria-labelledby="cupom-info-titulo">
+              <div class="cupom-info__painel" data-lenis-prevent>
+                <form method="dialog" class="cupom-info__fechar"><button type="submit" class="cupom-info__x" aria-label="Fechar"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></form>
+                <h2 class="cupom-info__titulo" id="cupom-info-titulo">Como funciona o Desafio Trader Perfeito</h2>
+                <div class="cupom-info__texto">
+                  <p>Se você adquirir qualquer plano da Zero7 de <b>1º a 14 de dezembro</b>, pode participar do Desafio Trader Perfeito. A participação é opcional.</p>
+                  <p>Para concluir o desafio, você precisa passar na Avaliação em <b>5 dias</b>. Depois, tem <b>10 dias</b> para construir a margem e ser aprovado na Incubadora.</p>
+                  <p>Ao concluir as duas etapas, você ganha o direito de voltar diretamente à Conta Real <b>até duas vezes, sem custo</b>, caso atinja o limite máximo de perda da conta aprovada no desafio.</p>
+                </div>
+                <p class="cupom-info__nota">Observação: Os critérios do desafio valem apenas para o prêmio. Mesmo que você não os cumpra, sua avaliação segue normalmente, com prazo ilimitado e as mesmas regras do plano.</p>
+                <form method="dialog" class="cupom-info__rodape"><button type="submit" class="cupom-info__ok">Entendi</button></form>
+              </div>
+            </dialog>
+            <script>(function(c){var b=c.querySelector('[data-cupom-info]');if(b&&(window.__cupomInfoNow||Date.now())>Date.parse(b.getAttribute('data-fim'))){b.hidden=true;var d=c.querySelector('dialog');if(d)d.remove()}if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)c.setAttribute('data-anim','pendente')})(document.currentScript.parentNode)</script>
           </div>
           <!-- cupom:fim -->
       </div>
@@ -2407,7 +2421,7 @@ const prazosPromo = [
   <script src="./dist/script/4selet.40684e8a.js"></script>
   <script src="./dist/script/blackPlanos.bcbaae1a.js"></script>
   <script src="./dist/script/planosAtivo.3f368f05.js"></script>
-  <script src="./dist/script/cupom.949e10ca.js"></script>
+  <script src="./dist/script/cupom.584282de.js"></script>
   <script src="./dist/script/limiteAlta.ebdcf05d.js"></script>
   <script src="./dist/script/tarjaVideo.2be72a6f.js" defer></script>
   <script src="./dist/script/sectionFaq.adee23fd.js" defer></script>

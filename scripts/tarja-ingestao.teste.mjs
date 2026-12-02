@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HREF_PADRAO, hrefDaCampanha, trocarHrefTarja } from './lib/tarja.mjs';
-import { CUPOM_APROVADO, FUNDO_CLARO, contraste, cupomDaCampanha, fonteDoBloco, markupCupom, trocarCupom } from './lib/cupom.mjs';
+import { CUPOM_APROVADO, FUNDO_CLARO, contraste, cupomDaCampanha, fonteDoBloco, markupCupom, textoDoInfo, trocarCupom } from './lib/cupom.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // base: o index.html de hoje com a tarja no padrão (vale com qualquer campanha no ar)
@@ -108,6 +108,53 @@ caso('fonte com "--" não fecha o comentário antes da hora', () => {
   const m = markupCupom(cup(f));
   assert.equal((m.match(/-->/g) || []).length, 1, 'só o fim do próprio comentário');
   assert.deepEqual(fonteDoBloco(`<!-- cupom:inicio -->\n${m}\n<!-- cupom:fim -->`), f);
+});
+const INFO = {
+  rotulo: 'Como funciona o desafio',
+  titulo: 'Como funciona o Desafio Trader Perfeito',
+  texto: 'Primeiro de **1º a 14 de dezembro**, sim.\nDepois em **5 dias**.',
+  nota: 'Observação: vale só para o prêmio.',
+  fim: '2026-12-14T23:59:59-03:00',
+};
+caso('"info": sem ele nada aparece, e o inline é o de sempre', () => {
+  const m = markupCupom(cup({ titulo: 'T', subtitulo: 'x' }));
+  assert.ok(!/cupom-z7__info|<dialog|data-fim|__cupomInfoNow/.test(m));
+});
+caso('"info": botão <button> com aria-haspopup, <dialog> com título, texto, nota e "Entendi"', () => {
+  const c = cup({ titulo: 'T', subtitulo: 'x', info: INFO });
+  assert.ok(c && !c.erro, c && c.erro);
+  const m = markupCupom(c);
+  assert.match(m, /<button type="button" class="cupom-z7__info" data-cupom-info data-fim="2026-12-14T23:59:59-03:00" aria-haspopup="dialog" aria-controls="cupom-info">/);
+  assert.match(m, /<span>Como funciona o desafio<\/span><\/button>/);
+  assert.match(m, /<dialog class="cupom-info" id="cupom-info" aria-labelledby="cupom-info-titulo">/);
+  assert.match(m, /<h2 class="cupom-info__titulo" id="cupom-info-titulo">Como funciona o Desafio Trader Perfeito<\/h2>/);
+  assert.match(m, /<p>Primeiro de <b>1º a 14 de dezembro<\/b>, sim\.<\/p>\s*<p>Depois em <b>5 dias<\/b>\.<\/p>/);
+  assert.match(m, /<p class="cupom-info__nota">Observação: vale só para o prêmio\.<\/p>/);
+  assert.equal((m.match(/<form method="dialog"/g) || []).length, 2, 'o X e o "Entendi" fecham sem JS');
+  assert.match(m, /<button type="submit" class="cupom-info__ok">Entendi<\/button>/);
+  assert.match(m, /__cupomInfoNow\|\|Date\.now\(\)\)>Date\.parse/, 'o inline esconde depois do fim');
+  assert.equal(textoDoInfo(c.info), 'Primeiro de 1º a 14 de dezembro, sim. Depois em 5 dias.');
+  assert.deepEqual(fonteDoBloco(`<!-- cupom:inicio -->\n${m}\n<!-- cupom:fim -->`).info, INFO, 'a fonte guarda o "info" para regenerar');
+});
+caso('"info": erros de campo, marcação e data', () => {
+  const e = (info) => cup({ titulo: 'T', subtitulo: 'x', info }).erro || '';
+  assert.match(e({ ...INFO, fim: '2026-12-14' }), /data, hora e fuso/);
+  assert.match(e({ ...INFO, fim: '2026-12-14T23:59:59' }), /data, hora e fuso/);
+  assert.match(e({ ...INFO, rotulo: '' }), /"rotulo"/);
+  assert.match(e({ ...INFO, titulo: 'a **b**' }), /texto puro/);
+  assert.match(e({ ...INFO, texto: 'com ==destaque==' }), /não ==destaque==/);
+  assert.match(e({ ...INFO, nota: 'a\nb' }), /"nota"/);
+  assert.match(e({ ...INFO, link: '#x' }), /desconhecido/);
+  assert.equal(e({ ...INFO, nota: undefined }), '', 'nota é opcional');
+});
+caso('"info" da trader-perfeito: o texto do popup no index.html é o aprovado, palavra por palavra', () => {
+  const fonte = fonteDoBloco(lido);
+  if (!fonte || !fonte.info) return; // campanha sem "info" no ar
+  const c = cupomDaCampanha({ cupom: fonte });
+  if (fonte.info.titulo !== 'Como funciona o Desafio Trader Perfeito') return; // outra campanha
+  assert.equal(textoDoInfo(c.info), 'Se você adquirir qualquer plano da Zero7 de 1º a 14 de dezembro, pode participar do Desafio Trader Perfeito. A participação é opcional. Para concluir o desafio, você precisa passar na Avaliação em 5 dias. Depois, tem 10 dias para construir a margem e ser aprovado na Incubadora. Ao concluir as duas etapas, você ganha o direito de voltar diretamente à Conta Real até duas vezes, sem custo, caso atinja o limite máximo de perda da conta aprovada no desafio.');
+  assert.equal(c.info.nota, 'Observação: Os critérios do desafio valem apenas para o prêmio. Mesmo que você não os cumpra, sua avaliação segue normalmente, com prazo ilimitado e as mesmas regras do plano.');
+  assert.equal(c.info.fim, '2026-12-14T23:59:59-03:00');
 });
 caso('pontuação colada num destaque não quebra separada dele', () => {
   const m = markupCupom(cup({ titulo: 'T', subtitulo: 'no ==Trader Perfeito==. Conquiste (==60 mil==), fim' }));

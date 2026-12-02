@@ -101,8 +101,8 @@ export function cupomDaCampanha(campanha) {
   const c = campanha ? campanha.cupom : undefined;
   if (c === undefined || c === null) return null;
   if (typeof c !== 'object' || Array.isArray(c)) return { erro: '"cupom" no campanha.json tem que ser um objeto { "titulo", "subtitulo", "cor" }' };
-  const extras = Object.keys(c).filter((k) => !['titulo', 'subtitulo', 'cor'].includes(k));
-  if (extras.length) return { erro: `"cupom" com campo desconhecido: ${extras.join(', ')}`, dica: 'campos aceitos: titulo, subtitulo, cor' };
+  const extras = Object.keys(c).filter((k) => !['titulo', 'subtitulo', 'cor', 'info'].includes(k));
+  if (extras.length) return { erro: `"cupom" com campo desconhecido: ${extras.join(', ')}`, dica: 'campos aceitos: titulo, subtitulo, cor, info' };
   if (typeof c.titulo !== 'string' || !c.titulo.trim()) return { erro: '"cupom.titulo" tem que ser um texto não vazio' };
   if (/\n|\*\*|==/.test(c.titulo)) return { erro: '"cupom.titulo" é uma linha de texto puro (sem \\n, ** ou ==)' };
   if (typeof c.subtitulo !== 'string' || !c.subtitulo.trim()) return { erro: '"cupom.subtitulo" tem que ser um texto não vazio' };
@@ -115,9 +115,42 @@ export function cupomDaCampanha(campanha) {
     if (paleta.contrastes.escuro < CONTRASTE_MIN) return { erro: `"cupom.cor" ${c.cor} é escura demais para o tema escuro (contraste ${paleta.contrastes.escuro.toFixed(2)}:1, mínimo ${CONTRASTE_MIN})`, dica: 'use uma cor mais clara; o tema claro é escurecido automaticamente' };
     if (paleta.contrastes.claro < CONTRASTE_MIN) return { erro: `"cupom.cor" ${c.cor} não chega a ${CONTRASTE_MIN}:1 no tema claro` };
   }
-  const fonte = { titulo: c.titulo.trim(), subtitulo: c.subtitulo, ...(c.cor ? { cor: c.cor } : {}) };
-  return { titulo: c.titulo.trim(), linhas: sub.linhas, cor: c.cor || null, paleta, fonte };
+  let info = null;
+  if (c.info !== undefined && c.info !== null) {
+    info = infoDoCupom(c.info);
+    if (info.erro) return { erro: `"cupom.info": ${info.erro}`, dica: info.dica };
+  }
+  const fonte = { titulo: c.titulo.trim(), subtitulo: c.subtitulo, ...(c.cor ? { cor: c.cor } : {}), ...(c.info ? { info: c.info } : {}) };
+  return { titulo: c.titulo.trim(), linhas: sub.linhas, cor: c.cor || null, paleta, info, fonte };
 }
+
+/* ---------------- "info": botão + popup que explica a campanha ----------------
+   "info": { "rotulo", "titulo", "texto", "nota", "fim" } dentro de "cupom".
+   rotulo  — texto do botão abaixo do cupom ("Como funciona o desafio")
+   titulo  — título do popup
+   texto   — corpo; \n separa parágrafos, **negrito** destaca (sem ==)
+   nota    — opcional, bloco de observação no fim (texto puro)
+   fim     — data, hora e fuso (2026-12-14T23:59:59-03:00): depois dela o
+             botão e o popup somem sozinhos (inline antes da 1ª pintura e,
+             com a página aberta, por um setTimeout no script/cupom.js). */
+export const RE_DATA_FIM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/;
+function infoDoCupom(i) {
+  if (typeof i !== 'object' || Array.isArray(i)) return { erro: 'tem que ser um objeto { "rotulo", "titulo", "texto", "nota", "fim" }' };
+  const extras = Object.keys(i).filter((k) => !['rotulo', 'titulo', 'texto', 'nota', 'fim'].includes(k));
+  if (extras.length) return { erro: `campo desconhecido: ${extras.join(', ')}`, dica: 'campos aceitos: rotulo, titulo, texto, nota, fim' };
+  for (const k of ['rotulo', 'titulo', 'texto', 'fim']) if (typeof i[k] !== 'string' || !i[k].trim()) return { erro: `"${k}" tem que ser um texto não vazio` };
+  for (const k of ['rotulo', 'titulo']) if (/\n|\*\*|==/.test(i[k])) return { erro: `"${k}" é uma linha de texto puro (sem \\n, ** ou ==)` };
+  if (i.nota !== undefined && (typeof i.nota !== 'string' || !i.nota.trim() || /\n|\*\*|==/.test(i.nota))) return { erro: '"nota" é opcional; se vier, é uma linha de texto puro (sem \\n, ** ou ==)' };
+  if (!RE_DATA_FIM.test(i.fim) || Number.isNaN(Date.parse(i.fim))) return { erro: `"fim" tem que ter data, hora e fuso (veio ${JSON.stringify(i.fim)})`, dica: 'ex.: "2026-12-14T23:59:59-03:00"' };
+  if (/==/.test(i.texto)) return { erro: '"texto" aceita **negrito** e \\n, não ==destaque==' };
+  const t = lerMarcacao(i.texto);
+  if (t.erro) return { erro: `"texto": ${t.erro}` };
+  return { rotulo: i.rotulo.trim(), titulo: i.titulo.trim(), paragrafos: t.linhas, nota: i.nota ? i.nota.trim() : null, fim: i.fim };
+}
+
+// O texto corrido do "info", sem a marcação: é o que o leitor lê (o teste
+// confere palavra por palavra contra o texto aprovado).
+export const textoDoInfo = (info) => info.paragrafos.map((l) => l.map((p) => p.texto).join('')).join(' ');
 
 /* ---------------- pontuação colada num destaque ---------------- */
 // O destaque é inline-block: entre ele e um "." colado o navegador pode
@@ -176,11 +209,42 @@ export function markupCupom(cupom, indent = '          ') {
     `${i}  <p class="cupom-z7__sub">`,
     ...cupom.linhas.map((l) => `${i}    <span class="cupom-z7__linha">${colarPontuacao(l).map(pedaco).join('')}</span>`),
     `${i}  </p>`,
+    ...(cupom.info ? markupInfo(cupom.info, `${i}  `) : []),
     // marcado antes da primeira pintura (quem chega por /home/#plan veria o
-    // cupom pronto sumir para entrar); com movimento reduzido nada fica pendente
-    `${i}  <script>(function(c){if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)c.setAttribute('data-anim','pendente')})(document.currentScript.parentNode)</script>`,
+    // cupom pronto sumir para entrar); com movimento reduzido nada fica pendente.
+    // Com "info", o mesmo inline esconde botão e popup se a data já passou
+    // (window.__cupomInfoNow: a data mockada do harness, como o __veuNow).
+    `${i}  <script>(function(c){${cupom.info ? INLINE_FIM : ''}if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)c.setAttribute('data-anim','pendente')})(document.currentScript.parentNode)</script>`,
     `${i}</div>`,
   ].join('\n');
+}
+
+const INLINE_FIM = "var b=c.querySelector('[data-cupom-info]');if(b&&(window.__cupomInfoNow||Date.now())>Date.parse(b.getAttribute('data-fim'))){b.hidden=true;var d=c.querySelector('dialog');if(d)d.remove()}";
+
+const SVG_INFO = '<svg class="cupom-z7__info-ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 8.6v5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="5.9" r="1.1" fill="currentColor"/></svg>';
+const SVG_FECHAR = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+// Botão (<button> de verdade, aria-haspopup="dialog") + <dialog>. O X e o
+// "Entendi" fecham por <form method="dialog">, sem JS; o Esc é do navegador;
+// o clique fora, o bloqueio do scroll e a volta do foco ficam no script/cupom.js
+// (o mesmo padrão do modal da Central de Ajuda). data-lenis-prevent: a
+// rolagem suave não sequestra o texto do popup.
+function markupInfo(info, i) {
+  const par = (l) => l.map((p) => (p.tipo === 'negrito' ? `<b>${esc(p.texto)}</b>` : esc(p.texto))).join('');
+  return [
+    `${i}<button type="button" class="cupom-z7__info" data-cupom-info data-fim="${esc(info.fim)}" aria-haspopup="dialog" aria-controls="cupom-info">${SVG_INFO}<span>${esc(info.rotulo)}</span></button>`,
+    `${i}<dialog class="cupom-info" id="cupom-info" aria-labelledby="cupom-info-titulo">`,
+    `${i}  <div class="cupom-info__painel" data-lenis-prevent>`,
+    `${i}    <form method="dialog" class="cupom-info__fechar"><button type="submit" class="cupom-info__x" aria-label="Fechar">${SVG_FECHAR}</button></form>`,
+    `${i}    <h2 class="cupom-info__titulo" id="cupom-info-titulo">${esc(info.titulo)}</h2>`,
+    `${i}    <div class="cupom-info__texto">`,
+    ...info.paragrafos.map((l) => `${i}      <p>${par(l)}</p>`),
+    `${i}    </div>`,
+    ...(info.nota ? [`${i}    <p class="cupom-info__nota">${esc(info.nota)}</p>`] : []),
+    `${i}    <form method="dialog" class="cupom-info__rodape"><button type="submit" class="cupom-info__ok">Entendi</button></form>`,
+    `${i}  </div>`,
+    `${i}</dialog>`,
+  ];
 }
 
 // Troca o que está entre as marcas. Lança se não houver exatamente um par.

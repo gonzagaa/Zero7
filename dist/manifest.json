@@ -1,12 +1,12 @@
 {
  "gerado_por": "scripts/build.mjs",
  "fontes": {
-  "css (36 arquivos)": "dist/home.54379a73.css",
+  "css (36 arquivos)": "dist/home.cb4fcf2f.css",
   "script/global.js": "dist/script/global.38417c2f.js",
   "script/4selet.js": "dist/script/4selet.40684e8a.js",
   "script/blackPlanos.js": "dist/script/blackPlanos.bcbaae1a.js",
   "script/planosAtivo.js": "dist/script/planosAtivo.3f368f05.js",
-  "script/cupom.js": "dist/script/cupom.949e10ca.js",
+  "script/cupom.js": "dist/script/cupom.584282de.js",
   "script/limiteAlta.js": "dist/script/limiteAlta.ebdcf05d.js",
   "script/tarjaVideo.js": "dist/script/tarjaVideo.2be72a6f.js",
   "script/sectionFaq.js": "dist/script/sectionFaq.adee23fd.js",
@@ -42,7 +42,7 @@
    "hash": "ab6e9c88"
   }
  },
- "css": "dist/home.54379a73.css",
+ "css": "dist/home.cb4fcf2f.css",
  "criticoDesatualizado": false,
  "criticoRegulamentoDesatualizado": false,
  "regulamento": {

@@ -15,8 +15,11 @@
 //                  "cupom" opcional: { "titulo", "subtitulo", "cor" }, o cupom
 //                   em HTML da seção #plan; no subtítulo, **negrito**,
 //                   ==destaque== (máx. 2) e \n para quebrar a linha; "cor"
-//                   #RRGGBB opcional. Sem o bloco, o cupom do index.html não
-//                   muda — ver scripts/lib/cupom.mjs)
+//                   #RRGGBB opcional. "info" opcional dentro de "cupom":
+//                   { "rotulo", "titulo", "texto", "nota", "fim" } — botão
+//                   abaixo do cupom que abre um popup; some sozinho depois de
+//                   "fim" (data, hora e fuso). Sem o bloco, o cupom do
+//                   index.html não muda — ver scripts/lib/cupom.mjs)
 //
 // Passos, nesta ordem, abortando com mensagem clara em qualquer falha:
 //   1. valida a pasta: tamanhos (a razão tem que bater com a do CSS — a
@@ -249,7 +252,7 @@ if (cupom) {
   try { trocaCupom = trocarCupom(html, markupCupom(cupom)); } catch (e) { aborta(`index.html: ${e.message}`); }
   html = trocaCupom.html;
   const cores = cupom.paleta ? `cor ${cupom.cor} (contraste escuro ${cupom.paleta.contrastes.escuro.toFixed(1)}:1, claro ${cupom.paleta.contrastes.claro.toFixed(1)}:1)` : 'paleta Água do CSS';
-  cupomResumo = `cupom: "${cupom.titulo}", ${cupom.linhas.length} linha(s) de subtítulo, ${cores}${trocaCupom.mudou ? '' : ' — igual ao que já estava'}`;
+  cupomResumo = `cupom: "${cupom.titulo}", ${cupom.linhas.length} linha(s) de subtítulo, ${cores}${cupom.info ? `, botão "${cupom.info.rotulo}" + popup até ${cupom.info.fim}` : ''}${trocaCupom.mudou ? '' : ' — igual ao que já estava'}`;
 }
 linha(cupomResumo);
 

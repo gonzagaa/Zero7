@@ -180,6 +180,175 @@
     white-space: nowrap;
 }
 
+/* ---------- botão "info" (campanha.json "cupom.info", dez/2026) ----------
+   Link/ghost discreto abaixo do cupom, na cor de destaque do tema: no escuro
+   o verde da campanha (--cz-d2, #BEF227 na trader-perfeito: 15:1), no claro
+   o verde escurecido (--cz-d1, ≥ 5,5:1 sobre o fundo claro medido). Alvo de
+   toque de 44px; a altura entra na caixa do cupom desde o HTML (sem shift).
+   [hidden] = campanha do botão já terminou (inline do cupom / cupom.js). */
+.planos .cupom-z7__info {
+    --cz-acao: var(--cz-d2);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--raio-sm);
+    background: none;
+    color: var(--cz-acao);
+    font: 600 15px/1.2 var(--tts);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition: color .5s ease, text-decoration-thickness .15s ease;
+}
+
+.planos.white .cupom-z7__info {
+    --cz-acao: var(--cz-d1);
+}
+
+.planos .cupom-z7__info[hidden] {
+    display: none;
+}
+
+.planos .cupom-z7__info-ico {
+    flex: none;
+}
+
+@media (hover: hover) {
+    .planos .cupom-z7__info:hover {
+        text-decoration-thickness: 2px;
+    }
+}
+
+.planos .cupom-z7__info:focus-visible {
+    outline: 2px solid var(--cz-acao);
+    outline-offset: 2px;
+}
+
+/* ---------- popup do "info" ----------
+   <dialog> na top layer (mesmo padrão da Central de Ajuda). Identidade da
+   campanha: azul profundo, título branco, destaques no verde da paleta do
+   tema ESCURO (--cze-d2) em qualquer tema — o popup é sempre escuro. Sem
+   "cor" no campanha.json vale o Água do CSS. */
+.planos .cupom-info {
+    margin: auto;
+    width: min(560px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+    color: #fff;
+    text-align: left;
+}
+
+.planos .cupom-info::backdrop {
+    background: rgb(0 4 14 / .82);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.planos .cupom-info__painel {
+    position: relative;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 28px 24px 22px;
+    border: 1px solid rgb(255 255 255 / .14);
+    border-radius: var(--raio-assinatura, 16px);
+    background:
+        radial-gradient(120% 70% at 0% 0%, rgb(20 72 170 / .55), transparent 60%),
+        linear-gradient(165deg, #062058 0%, #031235 55%, #020a20 100%);
+    box-shadow: 0 30px 80px rgb(0 0 0 / .6), 0 0 0 1px var(--cze-glow2, rgb(54 220 196 / .25));
+    font-family: var(--tts);
+}
+
+@media (min-width: 640px) {
+    .planos .cupom-info__painel {
+        padding: 36px 36px 28px;
+    }
+}
+
+.planos .cupom-info__fechar {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    margin: 0;
+}
+
+.planos .cupom-info__x {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(255 255 255 / .22);
+    border-radius: 50%;
+    background: rgb(255 255 255 / .06);
+    color: #fff;
+    cursor: pointer;
+}
+
+.planos .cupom-info__titulo {
+    margin: 0 44px 18px 0;
+    font: 800 clamp(20px, 5.4vw, 26px)/1.15 var(--ncs);
+    letter-spacing: .01em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.planos .cupom-info__texto p {
+    margin: 0 0 12px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: rgb(255 255 255 / .9);
+}
+
+.planos .cupom-info__texto b {
+    font-weight: 700;
+    color: var(--cze-d2, #36DCC4);
+}
+
+.planos .cupom-info__nota {
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    border-left: 3px solid var(--cze-d2, #36DCC4);
+    border-radius: 0 8px 8px 0;
+    background: rgb(255 255 255 / .06);
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgb(255 255 255 / .8);
+}
+
+.planos .cupom-info__rodape {
+    display: flex;
+    justify-content: flex-end;
+    margin: 22px 0 0;
+}
+
+.planos .cupom-info__ok {
+    min-height: 44px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: var(--raio-sm);
+    background: var(--cze-d2, #36DCC4);
+    color: #031235;
+    font: 700 15px/1 var(--tts);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.planos .cupom-info__x:focus-visible,
+.planos .cupom-info__ok:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
 /* ---------- entrada (só com JS; sem JS o cupom aparece pronto) ---------- */
 .planos .cupom-z7[data-anim="pendente"] .cupom-z7__mi {
     transform: translateY(110%);
@@ -190,7 +359,8 @@
     transform: scaleX(0);
 }
 
-.planos .cupom-z7[data-anim="pendente"] .cupom-z7__sub {
+.planos .cupom-z7[data-anim="pendente"] .cupom-z7__sub,
+.planos .cupom-z7[data-anim="pendente"] .cupom-z7__info {
     transform: translateY(18px);
     opacity: 0;
 }
@@ -205,6 +375,11 @@
 
 .planos .cupom-z7[data-anim="entrou"] .cupom-z7__sub {
     animation: cz-sub .55s var(--cz-ease-out) .3s both;
+}
+
+/* o botão "info" entra logo depois do subtítulo */
+.planos .cupom-z7[data-anim="entrou"] .cupom-z7__info {
+    animation: cz-sub .55s var(--cz-ease-out) .45s both;
 }
 
 @keyframes cz-titulo {
@@ -269,7 +444,8 @@
 @media (prefers-reduced-motion: reduce) {
     .planos .cupom-z7[data-anim] .cupom-z7__mi,
     .planos .cupom-z7[data-anim] .cupom-z7__filete,
-    .planos .cupom-z7[data-anim] .cupom-z7__sub {
+    .planos .cupom-z7[data-anim] .cupom-z7__sub,
+    .planos .cupom-z7[data-anim] .cupom-z7__info {
         animation: none !important;
         transform: none !important;
         opacity: 1 !important;
