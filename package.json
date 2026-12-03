@@ -4,11 +4,12 @@
     "prepare": "git config core.hooksPath .githooks",
     "build": "node scripts/build.mjs",
     "watch": "node scripts/build.mjs --watch",
-    "check": "node scripts/build.mjs && node -e \"const m=require('./dist/manifest.json');if(m.criticoDesatualizado||m.criticoRegulamentoDesatualizado||m.criticoPoliticaDesatualizado){console.error('crítico desatualizado (home, regulamento ou política): rode npm run build:critico');process.exit(1)}\" && git diff --exit-code -- dist index.html regulamento politica-de-privacidade pedido-registrado css/fonts",
+    "check": "node scripts/build.mjs && node -e \"const m=require('./dist/manifest.json');if(m.criticoDesatualizado||m.criticoRegulamentoDesatualizado||m.criticoPoliticaDesatualizado){console.error('crítico desatualizado (home, regulamento ou política): rode npm run build:critico');process.exit(1)}\" && git diff --exit-code -- dist index.html regulamento politica-de-privacidade pedido-registrado css/fonts && node scripts/campanha-atual.mjs --conferir",
     "stamp": "node ./tools/stamp-assets.js --index-css \"./css/index.css\" --index-html \"./index.html\" --js \"./script/global.js\"",
     "build:critico": "node scripts/build.mjs && node scripts/critico.mjs && node scripts/build.mjs",
     "tarja": "node scripts/tarja-ingestao.mjs",
-    "teste:tarja": "node scripts/tarja-ingestao.teste.mjs"
+    "teste:tarja": "node scripts/tarja-ingestao.teste.mjs",
+    "campanha": "node scripts/campanha-atual.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

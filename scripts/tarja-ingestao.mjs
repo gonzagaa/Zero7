@@ -20,6 +20,9 @@
 //                   abaixo do cupom que abre um popup; some sozinho depois de
 //                   "fim" (data, hora e fuso). Sem o bloco, o cupom do
 //                   index.html não muda — ver scripts/lib/cupom.mjs)
+//                  "publico" OBRIGATÓRIO: os termos da campanha no ar, de onde
+//                   sai o /home/campanha-atual.json (regra 30; formato em
+//                   scripts/lib/campanha.mjs e no README)
 //
 // Passos, nesta ordem, abortando com mensagem clara em qualquer falha:
 //   1. valida a pasta: tamanhos (a razão tem que bater com a do CSS — a
@@ -62,6 +65,7 @@ import ffprobeStatic from 'ffprobe-static';
 import sharp from 'sharp';
 import { DURACAO, VARIANTES, cobertura, hrefDaCampanha, trocarHrefTarja } from './lib/tarja.mjs';
 import { cupomDaCampanha, markupCupom, trocarCupom } from './lib/cupom.mjs';
+import { ARQUIVO as ARQ_CAMPANHA, gerarCampanhaAtual, serializar, validarPublico } from './lib/campanha.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = path.join(RAIZ, 'assets', 'tarjapopup');
@@ -113,6 +117,10 @@ if (link.erro) aborta(link.erro, link.dica || '');
 // cupom validado aqui, antes do encode: erro de texto não pode custar minutos de vídeo
 const cupom = cupomDaCampanha(campanha);
 if (cupom && cupom.erro) aborta(cupom.erro, cupom.dica || '');
+// "publico" (o /home/campanha-atual.json, regra 30) validado aqui também,
+// contra o planos.json: o desconto anunciado tem que ser o praticado
+const planosJson = JSON.parse(fs.readFileSync(path.join(RAIZ, 'script', 'planos.json'), 'utf8'));
+if (!ENSAIO) { const pub = validarPublico(campanha, planosJson); if (pub.erro) aborta(pub.erro, pub.dica || ''); }
 linha(`campanha.json: slug "${slug}"${campanha.nome ? ` (${campanha.nome})` : ''}${campanha.fim ? `, fim ${campanha.fim}` : ''}, link ${link.href} (${link.origem})${cupom ? `, cupom "${cupom.titulo}"` : ''}`);
 
 // as razões que o CSS reserva (regras 17/21) têm que ser as do encoder
@@ -286,6 +294,18 @@ if (campanha.fim) {
   linha(contadorResumo);
 }
 fs.writeFileSync(arqHtml, html);
+// /home/campanha-atual.json a partir do "publico" + o index.html já trocado
+let campanhaResumo;
+try {
+  const ca = gerarCampanhaAtual(campanha, html, planosJson);
+  fs.writeFileSync(path.join(RAIZ, ARQ_CAMPANHA), serializar(ca));
+  campanhaResumo = ca.ativa
+    ? `${ARQ_CAMPANHA}: ${ca.campanha.inicio} → ${ca.campanha.fim}, ${ca.campanha.desconto_anunciado}, condições: ${ca.campanha.condicoes.map((c) => `${c.id} até ${c.fim}`).join('; ')}`
+    : `${ARQ_CAMPANHA}: nenhuma campanha ativa (o "fim" do "publico" já passou)`;
+} catch (e) {
+  git('restore', '--worktree', '--', 'index.html');
+  aborta(`${ARQ_CAMPANHA}: ${e.message}`);
+}
 limpar = () => {
   // tira do stage ANTES de apagar: sem isto os arquivos novos ficavam no
   // índice como "AD" depois de um aborto no passo 4
@@ -293,6 +313,9 @@ limpar = () => {
   for (const f of arquivosNovos) fs.rmSync(f, { force: true });
   git('restore', '--staged', '--worktree', '--', 'index.html', 'dist');
   git('clean', '-fdq', '--', 'dist');
+  // o campanha-atual.json volta ao do HEAD (ou some, se ainda não existia lá)
+  if (git('ls-files', '--error-unmatch', ARQ_CAMPANHA).ok) git('restore', '--staged', '--worktree', '--', ARQ_CAMPANHA);
+  else { git('reset', '-q', '--', ARQ_CAMPANHA); fs.rmSync(path.join(RAIZ, ARQ_CAMPANHA), { force: true }); }
   console.error('  (desfeito: arquivos novos removidos, index.html e dist/ de volta ao HEAD)');
 };
 
@@ -303,7 +326,7 @@ passo(4, 'build, check e prova');
 const npm = (s) => ({ ok: spawnSync(`npm run ${s}`, { cwd: RAIZ, shell: true, stdio: 'inherit' }).status === 0 });
 conferirHead();
 if (!npm('build').ok) aborta('npm run build falhou — ver acima');
-const add = git('add', '-A', '--', 'index.html', 'dist', ...arquivosNovos.map((f) => path.relative(RAIZ, f)));
+const add = git('add', '-A', '--', 'index.html', 'dist', ARQ_CAMPANHA, ...arquivosNovos.map((f) => path.relative(RAIZ, f)));
 if (!add.ok) aborta(`git add falhou: ${add.err}`);
 if (!npm('check').ok) aborta('npm run check falhou — ver acima');
 const rotulo = `tarja-${slug}`;
@@ -329,6 +352,7 @@ console.log(dif.map((l) => '     ' + l.trim()).join('\n'));
 linha(hrefResumo);
 linha(cupomResumo);
 linha(contadorResumo);
+linha(campanhaResumo);
 linha(REGUA_TROCA === 1 ? 'régua da troca pôster → vídeo: 1% (padrão)' : `régua da troca pôster → vídeo: ${REGUA_TROCA}% (AMPLIADA por --regua-troca; padrão 1% — AUDITORIA, regra 26)`);
 
 const referenciados = new Set([...html.matchAll(/tarjapopup\/(tarja-[^"']+)/g)].map((m) => m[1]));

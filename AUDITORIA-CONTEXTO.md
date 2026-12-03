@@ -2786,3 +2786,33 @@ justamente o que a NCS não foi desenhada para fazer.
     `<section id="plan">`. Quem tirar o atributo também tira a classe
     `.veu-plano-black` do HTML e descomenta o `.cupom-wrap` que ficou
     comentado por cima do véu — a seção volta ao estado normal da home.
+
+30. **`/home/campanha-atual.json` é GERADO e é contrato com o robô de
+    suporte** (dez/2026). Diz qual campanha está no ar e em que termos, para
+    leitura por código. Sai do bloco `publico` do campanha.json (obrigatório
+    no npm run tarja) por scripts/lib/campanha.mjs; `npm run campanha --
+    <pasta>` regenera só ele e `--encerrar` grava "nenhuma campanha ativa"
+    (o arquivo nunca some nem fica com a anterior). Nunca edite à mão: o
+    campo `integridade` (sha256) denuncia e o npm run check reprova. O check
+    também reprova se ele não bater com o site (tarja do index.html, cupom,
+    textos literais das condições, planos.json) e se a campanha ou ALGUMA
+    condição já venceu — a partir daí todo commit trava até regenerar (a
+    condição vencida sai do arquivo). Regras do conteúdo: preço NÃO entra
+    (aponta o planos.json, o modo, os ids e os campos de/por); o desconto
+    anunciado é o texto do site e tem que ser o praticado; toda data com
+    hora e fuso; cada condição com id fixo e texto literal do site; só o que
+    já está público — nada de MARGEM, limiteAlta, regra interna ou contato
+    privado. No ar: Cache-Control public, max-age=300 e CORS só de leitura
+    (`<Files "campanha-atual.json">` no .htaccess, depois do bloco de .json;
+    o harness espelha em scripts/lib/servidor.mjs). Mudar URL ou formato =
+    avisar o Gustavo antes (o `schema` sobe junto).
+
+    **Limpeza pendente (dez/2026, aprovada só a parte de HTML):** o markup
+    do popup antigo, da hero--black (bf-horizonte e notas) e a section#cards
+    comentada saíram do index.html. FICARAM, de propósito, para outra rodada:
+    css/popup.css e o bloco "Popup promo" do script/global.js (procura
+    #popupOverlay, que não existe mais — o script sai sozinho), o
+    css/heroBlack.css inteiro e as regras dele no crítico embutido
+    (.bf-horizonte/.bf-selo e body:has(#home.hero--black) …). Nada disso é
+    usado pelo popup do desafio (cupom.css + cupom.js + <dialog>). Remover
+    mexe no bundle e no crítico: rodada própria, com retrato e fouc.

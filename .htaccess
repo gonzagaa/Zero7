@@ -49,6 +49,18 @@
     Header always set Expires "0"
   </FilesMatch>
 
+  # Termos da campanha no ar (regra 30): o robô de suporte lê de outro
+  # domínio. Leitura liberada a qualquer origem (só GET/HEAD/OPTIONS, sem
+  # credenciais) e cache curto de 5 minutos. Vem DEPOIS do bloco de .json,
+  # então sobrescreve o no-store dele só para este arquivo.
+  <Files "campanha-atual.json">
+    Header always set Cache-Control "public, max-age=300"
+    Header always unset Pragma
+    Header always unset Expires
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+  </Files>
+
   # CSS e JS podem cachear: os de dist/ trazem hash de conteúdo no NOME
   # (home.<hash8>.css, script/<nome>.<hash8>.js — mudou o conteúdo, muda a
   # URL), e os demais usam ?v=. O RedirectMatch 404 lá de cima NÃO alcança

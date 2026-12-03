@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HREF_PADRAO, hrefDaCampanha, trocarHrefTarja } from './lib/tarja.mjs';
 import { CUPOM_APROVADO, FUNDO_CLARO, contraste, cupomDaCampanha, fonteDoBloco, markupCupom, textoDoInfo, trocarCupom } from './lib/cupom.mjs';
+import { arquivoInativo, conferirCampanhaAtual, gerarCampanhaAtual, serializar, textoDoSite, validarPublico, valorBRL } from './lib/campanha.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // base: o index.html de hoje com a tarja no padrão (vale com qualquer campanha no ar)
@@ -218,5 +219,89 @@ caso('troca só entre as marcas; sem as marcas, lança', () => {
   assert.throws(() => trocarCupom('<html></html>', novo));
   assert.throws(() => trocarCupom('<!-- cupom:inicio --><!-- cupom:fim --><!-- cupom:inicio --><!-- cupom:fim -->', novo));
 });
+
+console.log('\ncampanha-atual.json (regra 30)');
+{
+  const planos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'script', 'planos.json'), 'utf8'));
+  const slugNoSite = (lido.match(/data-desk-webm="[^"]*tarja-([a-z0-9-]+)-desk\.webm"/) || [])[1];
+  const fonte = fonteDoBloco(lido);
+  // o modo ativo do planos.json e um percentual que ele pratica de fato
+  const modo = planos.config.modes.find((m) => m.active).id;
+  const ids = Object.keys(planos[modo]);
+  const pct = Math.round((1 - valorBRL(planos[modo][ids[0]].avista) / valorBRL(planos[modo][ids[0]].oldPrice)) * 100);
+  const AGORA = Date.parse('2026-12-05T12:00:00-03:00');
+  const PUB = {
+    inicio: '2026-12-01T00:00:00-03:00', fim: '2026-12-31T23:59:59-03:00',
+    desconto_anunciado: `${pct}% OFF`,
+    tarja: [`GARANTA O SEU PLANO COM ${pct}% DE DESCONTO`],
+    desconto: { modo, planos: ids.filter((id) => Math.abs((1 - valorBRL(planos[modo][id].avista) / valorBRL(planos[modo][id].oldPrice)) * 100 - pct) <= 0.5), de: 'oldPrice', por: 'avista' },
+    condicoes: [
+      { id: 'desconto', inicio: '2026-12-01T00:00:00-03:00', fim: '2026-12-31T23:59:59-03:00', texto: [`GARANTA O SEU PLANO COM ${pct}% DE DESCONTO`] },
+      ...(fonte && fonte.info ? [{ id: 'info', inicio: '2026-12-01T00:00:00-03:00', fim: '2026-12-14T23:59:59-03:00', texto_de: 'cupom.info' }] : []),
+    ],
+  };
+  const CAMP = { slug: slugNoSite, nome: 'Teste', publico: PUB };
+  caso('gera: schema 1, gerado_em, sem preço, aponta o planos.json e os campos a comparar', () => {
+    const o = gerarCampanhaAtual(CAMP, lido, planos, AGORA);
+    assert.equal(o.schema, 1);
+    assert.equal(o.gerado_em, '2026-12-05T12:00:00-03:00');
+    assert.equal(o.ativa, true);
+    assert.deepEqual(o.campanha.precos, { url: '/home/script/planos.json', modo, planos: PUB.desconto.planos, campo_de: 'oldPrice', campo_por: 'avista' });
+    assert.ok(!/R\$/.test(JSON.stringify(o)), 'nenhum preço no arquivo');
+    assert.deepEqual(conferirCampanhaAtual(serializar(o), lido, planos, AGORA), []);
+  });
+  caso('condição com texto_de "cupom.info" leva o texto e a nota do popup, literais', () => {
+    if (!fonte || !fonte.info) return;
+    const o = gerarCampanhaAtual(CAMP, lido, planos, AGORA);
+    const c = o.campanha.condicoes.find((x) => x.id === 'info');
+    const info = cupomDaCampanha({ cupom: fonte }).info;
+    assert.equal(c.texto.join(' '), textoDoInfo(info));
+    assert.equal(c.observacao || null, info.nota);
+  });
+  caso('validade: condição vencida sai na geração e reprova na conferência; campanha vencida = "nenhuma campanha ativa"', () => {
+    const depois14 = Date.parse('2026-12-15T00:00:00-03:00');
+    const o = gerarCampanhaAtual(CAMP, lido, planos, AGORA);
+    if (fonte && fonte.info) {
+      assert.match(conferirCampanhaAtual(serializar(o), lido, planos, depois14).join(' '), /condição "info" venceu/);
+      assert.ok(!gerarCampanhaAtual(CAMP, lido, planos, depois14).campanha.condicoes.some((x) => x.id === 'info'));
+    }
+    const fora = gerarCampanhaAtual(CAMP, lido, planos, Date.parse('2027-01-02T00:00:00-03:00'));
+    assert.deepEqual([fora.ativa, fora.estado, fora.campanha], [false, 'nenhuma campanha ativa', null]);
+    assert.match(conferirCampanhaAtual(serializar(o), lido, planos, Date.parse('2027-01-02T00:00:00-03:00')).join(' '), /campanha ".*" venceu/);
+  });
+  caso('"nenhuma campanha ativa" confere; editado à mão, reprova', () => {
+    assert.deepEqual(conferirCampanhaAtual(serializar(arquivoInativo(AGORA)), lido, planos, AGORA), []);
+    const mexido = serializar(gerarCampanhaAtual(CAMP, lido, planos, AGORA)).replace('"nome": "Teste"', '"nome": "Outro"');
+    assert.match(conferirCampanhaAtual(mexido, lido, planos, AGORA).join(' '), /editado à mão/);
+    assert.match(conferirCampanhaAtual(null, lido, planos, AGORA).join(' '), /falta o campanha-atual\.json/);
+  });
+  caso('desatualizado: tarja de outra campanha no site, ou texto que não está no site', () => {
+    const s = serializar(gerarCampanhaAtual(CAMP, lido, planos, AGORA));
+    const outra = lido.replace(/tarja-[a-z0-9-]+-desk\.webm/, 'tarja-outra-desk.webm');
+    assert.match(conferirCampanhaAtual(s, outra, planos, AGORA).join(' '), /desatualizado/);
+    const o2 = gerarCampanhaAtual({ ...CAMP, publico: { ...PUB, condicoes: [{ id: 'x', inicio: PUB.inicio, fim: PUB.fim, texto: ['texto que não existe no site'] }] } }, lido, planos, AGORA);
+    assert.match(conferirCampanhaAtual(serializar(o2), lido, planos, AGORA).join(' '), /não está no site/);
+  });
+  caso('validação: datas sem hora/fuso, id repetido, modo inativo e desconto que não bate com o planos.json', () => {
+    const e = (pub) => validarPublico({ publico: { ...PUB, ...pub } }, planos).erro || '';
+    assert.match(e({ fim: '2026-12-31' }), /data, hora e fuso/);
+    assert.match(e({ condicoes: [{ ...PUB.condicoes[0] }, { ...PUB.condicoes[0] }] }), /repetida/);
+    assert.match(e({ condicoes: [{ id: 'a', fim: PUB.fim, texto: ['x'] }] }), /"inicio" tem que ter data/);
+    const inativo = planos.config.modes.find((m) => !m.active);
+    if (inativo) assert.match(e({ desconto: { ...PUB.desconto, modo: inativo.id } }), /não está ativo/);
+    assert.match(e({ desconto_anunciado: `${pct + 7}% OFF` }), /anunciado/);
+    assert.match(validarPublico({ slug: 'x' }, planos).erro, /falta o bloco "publico"/);
+  });
+  caso('cupom.codigo: null sem código; o código quando a campanha tem um; formato inválido recusa', () => {
+    const o = gerarCampanhaAtual(CAMP, lido, planos, AGORA);
+    if (o.campanha.cupom) assert.equal(o.campanha.cupom.codigo, null);
+    const c2 = gerarCampanhaAtual({ ...CAMP, publico: { ...PUB, cupom_codigo: 'NATAL75' } }, lido, planos, AGORA);
+    if (c2.campanha.cupom) assert.equal(c2.campanha.cupom.codigo, 'NATAL75');
+    assert.match(validarPublico({ publico: { ...PUB, cupom_codigo: 'com espaço' } }, planos).erro, /cupom_codigo/);
+  });
+  caso('o texto do site junta <b> sem espaço ("<b>x</b>," é "x,")', () => {
+    assert.equal(textoDoSite('<p>de <b>1º a 14</b>, pode</p>').trim(), 'de 1º a 14, pode');
+  });
+}
 
 console.log(`\n${ok} casos ok`);

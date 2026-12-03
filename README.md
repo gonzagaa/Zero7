@@ -94,10 +94,75 @@ A Política de Privacidade (`politica-de-privacidade/`, servida em `/home/politi
 ## Como trocar a tarja em vídeo
 
 1. Crie a pasta da campanha: `desktop.mp4` (3160×126), `mobile.mp4` (2080×284), 15 s, sem áudio, e `campanha.json` com `{ "slug": "nome-novo", "fim": "AAAA-MM-DD" }` (slug nunca repetido; `fim` opcional). Para trocar também o cupom da seção de planos, acrescente `"cupom": { "titulo": "…", "subtitulo": "==Destaque== e **negrito**\nsegunda linha", "cor": "#RRGGBB" }` (`cor` opcional; no máximo 2 destaques). Dentro de `cupom`, `"info": { "rotulo", "titulo", "texto", "nota", "fim" }` (opcional) põe um botão abaixo do cupom que abre um popup explicando a campanha; `texto` aceita `**negrito**` e `
-` (parágrafo), `nota` é texto puro e opcional, e `fim` (data, hora e fuso, ex. `2026-12-14T23:59:59-03:00`) faz botão e popup sumirem sozinhos. Sem o bloco, o cupom fica como está.
+` (parágrafo), `nota` é texto puro e opcional, e `fim` (data, hora e fuso, ex. `2026-12-14T23:59:59-03:00`) faz botão e popup sumirem sozinhos. Sem o bloco, o cupom fica como está. O bloco `publico` (obrigatório) traz os termos da campanha e gera o `/home/campanha-atual.json` — ver "campanha-atual.json" abaixo.
 2. `npm run tarja -- <pasta>` (com `--contador` para aplicar os prazos do `fim`): valida, encoda, troca o `index.html`, roda build, check e a prova, e deixa tudo no stage. Se algo falhar, ele aborta e explica. `--regua-troca N` (1 < N ≤ 2) amplia só nessa rodada a régua de 1% da troca pôster → vídeo; use apenas nos casos da regra 26 do AUDITORIA.
 3. Commit e push.
 4. TurboCloud: sincronize e faça o purge; depois `node scripts/producao.mjs https://zero7.com.br/home/`.
+
+## campanha-atual.json (termos da campanha no ar)
+
+`/home/campanha-atual.json` diz, para quem lê por código (o robô de suporte),
+qual campanha está no ar e em que termos. É **gerado, nunca editado à mão**
+(regra 30 do AUDITORIA): o campo `integridade` denuncia edição, e o
+`npm run check` reprova.
+
+**Como gerar:**
+
+- `npm run tarja -- <pasta>` gera junto com a tarja (passo 3) a partir do
+  bloco `publico` do `campanha.json`, que é obrigatório.
+- `npm run campanha -- <pasta>` regenera só ele, sem reencodar a tarja. Use
+  quando uma condição vencer, ou quando os termos mudarem sem tarja nova.
+- `npm run campanha -- --encerrar` grava "nenhuma campanha ativa". O arquivo
+  nunca some e nunca fica com a campanha anterior.
+
+**O que o `npm run check` confere:** que ele existe, não foi editado à mão,
+é da campanha cuja tarja está no `index.html`, traz o cupom e os textos que
+estão no site, e bate com o `planos.json` (modo ativo, planos e desconto). E
+reprova quando a campanha ou alguma condição **já venceu**: aí é preciso
+regenerar, e a condição vencida sai do arquivo.
+
+**O bloco `publico` no `campanha.json`** (datas sempre com hora e fuso):
+
+```json
+"publico": {
+  "inicio": "2026-12-01T00:00:00-03:00",
+  "fim": "2026-12-31T23:59:59-03:00",
+  "desconto_anunciado": "75% OFF",
+  "cupom_codigo": null,
+  "tarja": ["DESAFIO TRADER PERFEITO", "GARANTA O SEU PLANO COM 75% DE DESCONTO E COMECE A PARTICIPAR."],
+  "desconto": { "modo": "60dias", "planos": ["trainee", "junior", "…"], "de": "oldPrice", "por": "avista" },
+  "condicoes": [
+    { "id": "desconto-75-off", "inicio": "…", "fim": "…", "texto": ["75% OFF", "GARANTA O SEU PLANO COM 75% DE DESCONTO E COMECE A PARTICIPAR."] },
+    { "id": "desafio-trader-perfeito", "inicio": "…", "fim": "…", "texto_de": "cupom.info" }
+  ]
+}
+```
+
+- `desconto_anunciado`: o texto do site. A geração aborta se ele não for o
+  desconto praticado no `planos.json` (`de` × `por`) em todos os `planos`.
+- `tarja`: os textos da arte da tarja (estão no vídeo, não no HTML).
+- `condicoes[].texto`: textos **literais** do site; `texto_de: "cupom.info"`
+  puxa o texto e a nota do popup do cupom. `id` fixo, em minúsculas e hífen.
+
+**O arquivo gerado** (schema 1):
+
+| campo | o quê |
+|---|---|
+| `schema` | versão do formato (1) |
+| `gerado_em` | data e hora da geração, com fuso |
+| `ativa` / `estado` | `true` / `"campanha ativa"`, ou `false` / `"nenhuma campanha ativa"` (e `campanha: null`) |
+| `campanha.slug`, `nome`, `inicio`, `fim`, `fuso` | a campanha; `fuso` = `America/Sao_Paulo` |
+| `campanha.desconto_anunciado` | o texto do site (`"75% OFF"`) |
+| `campanha.tarja.textos`, `campanha.cupom.titulo`/`subtitulo` | os textos da tarja e do cupom |
+| `campanha.cupom.codigo` | o código do cupom, ou `null` quando não há (o desconto já está no preço do `planos.json`); vem de `publico.cupom_codigo` |
+| `campanha.precos` | `url` do `planos.json`, `modo`, `planos` (ids que entram) e `campo_de`/`campo_por` (os campos a comparar). **Nenhum preço** no arquivo |
+| `campanha.condicoes[]` | `id`, `inicio`, `fim`, `texto` (lista literal) e, se houver, `observacao` |
+| `integridade` | `sha256` do resto do arquivo |
+
+No ar: `Cache-Control: public, max-age=300` e CORS de leitura
+(`Access-Control-Allow-Origin: *`, só GET/HEAD/OPTIONS), pelo `.htaccess`.
+Só entra o que já está no site: nada de MARGEM, limiteAlta, regra interna ou
+contato privado.
 
 ## Publicação: o que vai para o ar
 

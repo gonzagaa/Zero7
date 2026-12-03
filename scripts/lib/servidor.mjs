@@ -25,7 +25,14 @@ const cacheBr = new Map(); // arquivo -> { mtimeMs, corpo }
    ~204KB uma vez). O cache frio do protocolo continua garantido pelo
    CONTEXTO NOVO por carga (e pelo Network.setCacheDisabled de quem o
    usa), não pelo header. */
-function cacheControlDe(ext) {
+// campanha-atual.json (regra 30): cache curto e CORS de leitura, como no
+// .htaccess, que sobrescreve o no-store dos .json só para ele
+const CAMPANHA_ATUAL = 'campanha-atual.json';
+const extrasDe = (arquivo) => (path.basename(arquivo) === CAMPANHA_ATUAL
+  ? { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS' }
+  : {});
+function cacheControlDe(ext, arquivo = '') {
+  if (path.basename(arquivo) === CAMPANHA_ATUAL) return 'public, max-age=300';
   if (ext === '.json') return 'no-store, no-cache, must-revalidate, max-age=0';
   if (ext === '.html' || ext === '.htm') return 'max-age=300, must-revalidate';
   return 'public, max-age=31536000, immutable';
@@ -115,7 +122,8 @@ export function iniciarServidor(raiz) {
         'Content-Type': tipo,
         'Content-Encoding': 'br',
         'Content-Length': entrada.corpo.length,
-        'Cache-Control': cacheControlDe(path.extname(arquivo).toLowerCase()),
+        'Cache-Control': cacheControlDe(path.extname(arquivo).toLowerCase(), arquivo),
+        ...extrasDe(arquivo),
         'Vary': 'Accept-Encoding',
       });
       res.end(entrada.corpo);
@@ -126,7 +134,8 @@ export function iniciarServidor(raiz) {
       'Content-Type': tipo,
       'Content-Length': info.size,
       'Accept-Ranges': 'bytes',
-      'Cache-Control': cacheControlDe(path.extname(arquivo).toLowerCase()),
+      'Cache-Control': cacheControlDe(path.extname(arquivo).toLowerCase(), arquivo),
+        ...extrasDe(arquivo),
     });
     createReadStream(arquivo).pipe(res);
   });
