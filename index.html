@@ -710,27 +710,6 @@ html.lenis,html.lenis body{height:auto}
     </a>
   </div>
 
-  <!-- POPUP DESATIVADO. Para reativar: descomente o bloco abaixo e suba a
-       arte nova em assets/tarjapopup/ (atualize o src da img — a arte
-       anterior foi removida). JS em global.js (busca "popupOverlay", delay
-       de 4000ms) e CSS em css/popup.css ficam prontos; o script se desativa
-       sozinho enquanto o bloco estiver comentado.
-
-  <div class="popupOverlay" id="popupOverlay" role="dialog" aria-modal="true" aria-label="Promoção">
-    <div class="popupContent" id="popupContent">
-      <button id="popupClose" class="popupClose" aria-label="Fechar popup">
-        <svg width="16" height="16" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M28 2L2 28M2 2L28 28" stroke="#FFFAF1" stroke-width="3" stroke-linecap="round"
-            stroke-linejoin="round" />
-        </svg>
-      </button>
-      <a href="#plan" aria-label="Ver planos da promoção">
-        <img decoding="async" src="./assets/tarjapopup/POP-UP-REINICIO.avif" alt="Promoção Zero7">
-      </a>
-    </div>
-  </div>
-  -->
-
   <!-- C4: a classe activeCountdown nasce NO MARKUP — campanha no ar =
        classe no HTML, como a tarja já está no HTML. O script do contador
        (protegido, regra 5) não muda: o caminho de expiração dele REMOVE a
@@ -800,12 +779,6 @@ html.lenis,html.lenis body{height:auto}
     </div>
   </nav>
 
-  <!-- hero--black: identidade Black Friday (pedido do CEO, aprovado num
-       protótipo da LP a-maior-black). Tudo fica atrás desta chave: tirar a
-       classe = hero volta ao normal, byte a byte. Nada global. A nav é irmã,
-       recebe o acento via body:has(#home.hero--black) no heroBlack.css.
-       DESLIGADA em 23/11 (pedido do cliente: tirar a pegada da Black da
-       hero). Para religar, volte a classe hero--black neste <header>. -->
   <header class="header boxpromotion" id="home">
     <div class="wrapper">
       <div class="content">
@@ -853,19 +826,6 @@ html.lenis,html.lenis body{height:auto}
 
     </div>
 
-    <!-- Horizonte (BF): arco de luz na borda inferior do herói. O pico do
-         arco fica ~46 px acima do fim do header no desktop (30 no mobile);
-         o corpo da elipse fica fora da dobra, escondido pelo overflow:hidden
-         do #home. A foto do fundo não é alterada — o brilho é só box-shadow
-         sobre o ar (ver css/heroBlack.css). z-index 1, abaixo do .wrapper
-         (z 3) e à frente da foto. aria-hidden: puramente decorativo. -->
-    <div class="bf-horizonte" aria-hidden="true"></div>
-
-    <!-- Selo da Black (hero--black) removido em 01/12/2026:
-         ficava com display:none fora da Black, mas o percentual seguia no HTML e
-         confundia leitura por máquina. Para religar a Black, recupere o bloco
-         .bf-selo do git (commit anterior a este) junto com a classe hero--black. -->
-
   </header>
 
   <section id="divisa">
@@ -897,117 +857,6 @@ html.lenis,html.lenis body{height:auto}
       </div>
     </div>
   </section>
-
-  <!-- ============================================================
-       SUBSTITUÍDA pela dobra #ba ("Conheça os Benefícios Zero7").
-
-       Mantida aqui comentada porque 3 benefícios não migraram para a
-       dobra nova: Aprovação Permanente, 60 dias de avaliação e
-       Educacional. Se não forem reaproveitados, pode apagar o bloco.
-       ============================================================ -->
-  <!--
-  <section id="cards">
-    <img class="bgsection" src="./assets/bg2-1920.webp" alt="">
-
-    <div class="wrapper">
-      <div class="content">
-        <header>
-          <h2>A mesa proprietária feita por um <span>Trader para Traders</span></h2>
-        </header>
-
-        <div class="cards">
-          <div class="row-1">
-            <div data-aos="fade-up" class="card">
-              <img class="bg" src="./assets/aprovacao permanente.webp" alt="">
-
-              <div class="text">
-                <div class="head">
-                  <h3 class="title">Aprovação Permanente</h3>
-                  <ion-icon name="arrow-forward-outline"></ion-icon>
-                </div>
-
-                <div class="reveal">
-                  <p>Seja aprovado apenas uma vez e continue operando sem precisar passar por nova avaliação, mesmo após atingir o limite de perdas. Com o benefício de aprovação permanente, disponível para contratação em até 90 dias após o stop, você retorna direto à nossa mesa e recebe de acordo com sua performance.</p>
-                </div>
-              </div>
-            </div>
-
-            <div data-aos="fade-up" class="card">
-              <img class="bg" src="./assets/60dias.webp" alt="">
-
-              <div class="text">
-                <div class="head">
-                  <h3 class="title">60 dias de avaliação</h3>
-                  <ion-icon name="arrow-forward-outline"></ion-icon>
-                </div>
-
-                <div class="reveal">
-                  <p>Você tem até 60 dias para alcançar a meta de aprovação do seu plano contratado. Siga em seu ritmo e
-                    crie o seu plano para aproveitar as oportunidades que o mercado oferece para sua estratégia.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="row-2">
-            <div data-aos="fade-up" class="card">
-              <img class="bg" src="./assets/educacional.webp" alt="">
-
-              <div class="text">
-                <div class="head">
-                  <h3 class="title">Educacional</h3>
-                  <ion-icon name="arrow-forward-outline"></ion-icon>
-                </div>
-
-                <div class="reveal">
-                  <p>Em nossa Área do Trader você tem acesso a Zero7 Academy de forma gratuita com diversos materiais para você crescer em sua carreira como Trader.</p>
-                </div>
-              </div>
-            </div>
-
-            <div data-aos="fade-up" class="card">
-              <img class="bg" src="./assets/alavancagem.webp" alt="">
-
-              <div class="text">
-                <div class="head">
-                  <h3 class="title">Alavancagem</h3>
-                  <ion-icon name="arrow-forward-outline"></ion-icon>
-                </div>
-
-                <div class="reveal">
-                  <p>Aqui na Zero7 você opera uma conta até 15x maior do que você conseguiria operar com o mesmo capital
-                    em sua conta pessoal. Ser Trader é saber proteger e rentabilizar bem o seu capital.</p>
-                </div>
-              </div>
-            </div>
-
-            <div data-aos="fade-up" class="card">
-              <img class="bg" src="./assets/planocarreira.webp" alt="">
-
-              <div class="text">
-                <div class="head">
-                  <h3 class="title">Plano de Carreira</h3>
-                  <ion-icon name="arrow-forward-outline"></ion-icon>
-                </div>
-
-                <div class="reveal">
-                  <p>Cresça aqui dentro da Zero7, sem pagar mais nenhum real por isso.
-
-                    A cada 3 meses consistentes de forma consecutiva e com lucro líquido em um dos nossos planos,
-                    solicite migração para o plano subsequente.
-
-                    A partir do Plano Sênior, a cada 3 meses consistentes de forma consecutiva e com lucro líquido,
-                    solicite aumento de 10 contratos, onde proporcionalmente aumentará seus limites de perda diária e
-                    total.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  -->
 
   <section id="ba" class="secao--divisor secao--divisor-candles">
     <!-- Divisor de seção (fase 9, css/divisor.css): o topo do #ba sobe por
