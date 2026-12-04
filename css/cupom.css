@@ -68,6 +68,14 @@
     text-transform: uppercase;
 }
 
+/* desktop: 25,5 px faz "75% OFF + REINÍCIO ILIMITADO" (451 px a 27) caber
+   numa linha nos 440 px do cupom */
+@media (min-width: 1080px) {
+    .planos .cupom-z7__titulo {
+        font-size: 25.5px;
+    }
+}
+
 /* máscara: o título sobe de dentro dela (o padding deixa o acento caber) */
 .planos .cupom-z7__mask {
     display: inline-block;
