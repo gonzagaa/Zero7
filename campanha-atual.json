@@ -1,11 +1,11 @@
 {
   "schema": 2,
-  "gerado_em": "2026-12-04T11:29:46-03:00",
+  "gerado_em": "2026-12-04T11:43:51-03:00",
   "ativa": true,
   "estado": "campanha ativa",
   "campanha": {
-    "slug": "natal-presentes",
-    "nome": "Natal de Presentes Zero7",
+    "slug": "natal-do-trader",
+    "nome": "Natal do Trader Zero7",
     "prazo": {
       "informar_ao_cliente": false,
       "instrucao": "Não informe ao cliente o prazo da oferta."
@@ -15,7 +15,7 @@
     "tarja": {
       "textos": [
         "75% OFF + REINÍCIO ILIMITADO NA SUA AVALIAÇÃO DE 60 DIAS.",
-        "NATAL DE PRESENTES ZERO7"
+        "NATAL DO TRADER ZERO7"
       ]
     },
     "cupom": {
@@ -49,11 +49,11 @@
       {
         "id": "reinicio-ilimitado",
         "texto": [
-          "Ao adquirir seu plano durante o Natal de Presentes Zero7, você ganha 75% de desconto. Se atingir o limite de perda total da avaliação, pode recomeçar no pregão seguinte. O reinício pode ser usado quantas vezes precisar dentro do prazo original de 60 dias da avaliação."
+          "Ao adquirir seu plano durante o Natal do Trader Zero7, você ganha 75% de desconto. Se atingir o limite de perda total da avaliação, pode recomeçar no pregão seguinte. O reinício pode ser usado quantas vezes precisar dentro do prazo original de 60 dias da avaliação."
         ],
         "observacao": "As demais regras da avaliação permanecem vigentes. Consulte o regulamento da Zero7 para ver todos os detalhes."
       }
     ]
   },
-  "integridade": "sha256:45c93a45c70e2e9b2a95c04e2480bf94af9288c38bcfd5137812871d696ea22c"
+  "integridade": "sha256:3f7ac96969e34a5dbe4e7236290c9819bfc98c3b2933ce3ea1aab43d3ff27e6d"
 }
