@@ -2445,6 +2445,14 @@ justamente o que a NCS não foi desenhada para fazer.
    destacado em dourado com o selo, specs em chips, preço com o parcelado como número
    herói, CTA de largura total. Essa seção converte bem e o cliente gosta dela.
    Refino sim, reestruturação não.
+   **Tema de campanha na seção (Natal, dez/2026):** `data-tema="natal"` no
+   `<section id="plan">` + css/natalPlanos.css. Só pele, a arquitetura não
+   muda. LIGA E DESLIGA POR COMMIT (sem data de fim: a campanha não comunica
+   prazo). Sem o atributo a página é idêntica (0px de diff a 390/1366/1920,
+   escuro e claro). Neve só transform, luzes só opacity, armadas com
+   body.anima-ociosas e pausadas fora da tela/aba oculta pelo inline do bloco
+   .natal. A nota do card no tema claro é branca INLINE (blackPlanos.js) —
+   invisível fora do tema também; o tema corrige com !important.
    **Notebook (1080–1599, dez/2026, 1bfe195):** o card do Mini Índice é o de
    1920 (584px) em escala pela largura dele — `--u` = (100cqi − 120px) / 1752,
    com o `.mySwiper4` como contêiner (3 cards e 60px de vão, do global.js).

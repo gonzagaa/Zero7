@@ -1,0 +1,383 @@
+/* ==========================================================================
+   Tema de NATAL na seção #plan (dez/2026, proposta A "papel de presente").
+   Liga e desliga POR COMMIT: o atributo data-tema="natal" no <section
+   id="plan"> (sem data de fim — regra da campanha: nenhuma data comunicada).
+   Sem o atributo, nada daqui casa e a seção é a de sempre (o markup .natal
+   fica escondido). Só PELE: a arquitetura dos cards (regra 7) não muda.
+
+   Os cards são presentes: fita de cetim cruzando o topo (camada de fundo do
+   card, z-index -1 com isolation — atrás de todo o conteúdo, sem mexer no
+   posicionamento de nada), laço no Sênior, destaque do Sênior em dourado.
+   Fundo vermelho com estampa de papel de presente em CSS (nenhuma imagem
+   nova), fio de luzinhas no topo e neve caindo devagar.
+
+   Movimento: SÓ transform (neve) e opacity (luzes). Nada de backdrop-filter
+   nem de cor, sombra, filter ou background-position animados. As
+   animações só armam com body.anima-ociosas (depois do load, em idle — o
+   mesmo portão dos botões), param fora da tela e com a aba oculta (classe
+   .natal--pausado, posta pelo inline no index.html) e não existem com
+   movimento reduzido.
+   ========================================================================== */
+
+.planos .natal {
+    display: none;
+}
+
+.planos[data-tema="natal"] {
+    --natal-ouro: #E9C46A;
+    --natal-ouro-claro: #F3D98B;
+    --natal-ouro-escuro: #8C6420;
+    --natal-verm: #C8102E;
+    --natal-verm-claro: #ff6b7a;
+    --natal-verm-escuro: #7D0A17;
+
+    background:
+        radial-gradient(circle at 25% 25%, rgb(233 196 106 / .22) 0 2px, transparent 3px) 0 0 / 34px 34px,
+        radial-gradient(circle at 75% 75%, rgb(255 255 255 / .10) 0 1.5px, transparent 2.5px) 0 0 / 34px 34px,
+        repeating-linear-gradient(45deg, rgb(255 255 255 / .025) 0 12px, transparent 12px 24px),
+        linear-gradient(180deg, #5c0711 0%, #7d0b17 45%, #5a0610 100%);
+}
+
+/* a arte de fundo da seção dá lugar à estampa (a do Mini Índice já baixava
+   antes; a do Bitcoin é lazy e, escondida, nem baixa) */
+.planos[data-tema="natal"] > img.bg {
+    display: none;
+}
+
+.planos[data-tema="natal"] .natal {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* ---------- fio de luzinhas no topo ---------- */
+.planos[data-tema="natal"] .natal__luzes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    height: 44px;
+    display: flex;
+    justify-content: space-between;
+    padding-inline: 2%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='44'%3E%3Cpath d='M0 6 Q30 30 60 6 T120 6' fill='none' stroke='%23331a1d' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 44px;
+}
+
+.planos[data-tema="natal"] .natal__luzes span {
+    position: relative;
+    width: 10px;
+    height: 16px;
+    margin-top: 14px;
+    border-radius: 50% 50% 45% 45%;
+    background: currentColor;
+}
+
+.planos[data-tema="natal"] .natal__luzes span:nth-child(even) {
+    margin-top: 8px;
+}
+
+/* bocal */
+.planos[data-tema="natal"] .natal__luzes span::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: -4px;
+    width: 6px;
+    height: 5px;
+    border-radius: 1px;
+    background: #3a3a3a;
+}
+
+/* halo estático (não anima: quem pisca é a lâmpada inteira, por opacity) */
+.planos[data-tema="natal"] .natal__luzes span::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    border-radius: 50%;
+    background: radial-gradient(circle, currentColor 0%, transparent 65%);
+    opacity: .5;
+}
+
+.planos[data-tema="natal"] .natal__luzes span:nth-child(4n+1) { color: #ff4d4d; }
+.planos[data-tema="natal"] .natal__luzes span:nth-child(4n+2) { color: #ffd166; }
+.planos[data-tema="natal"] .natal__luzes span:nth-child(4n+3) { color: #4ade80; }
+.planos[data-tema="natal"] .natal__luzes span:nth-child(4n+4) { color: #7cc4ff; }
+
+/* no celular, metade das lâmpadas */
+@media (max-width: 767.98px) {
+    .planos[data-tema="natal"] .natal__luzes span:nth-child(n+15) {
+        display: none;
+    }
+}
+
+/* ---------- neve: cada floco é uma coluna da altura da seção que desce
+   (translateY em % da própria coluna = da seção); o ponto balança de lado ---------- */
+.planos[data-tema="natal"] .natal__neve i {
+    position: absolute;
+    top: 0;
+    width: 8px;
+    height: 100%;
+}
+
+.planos[data-tema="natal"] .natal__neve b {
+    position: absolute;
+    top: -12px;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: .7;
+}
+
+.planos[data-tema="natal"] .natal__neve i:nth-child(1)  { left: 4%;  --cai: 19s; --atraso: -2s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(2)  { left: 12%; --cai: 23s; --atraso: -11s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(3)  { left: 21%; --cai: 17s; --atraso: -6s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(4)  { left: 30%; --cai: 25s; --atraso: -15s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(5)  { left: 39%; --cai: 20s; --atraso: -3s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(6)  { left: 48%; --cai: 22s; --atraso: -18s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(7)  { left: 57%; --cai: 18s; --atraso: -9s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(8)  { left: 66%; --cai: 24s; --atraso: -5s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(9)  { left: 75%; --cai: 21s; --atraso: -13s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(10) { left: 84%; --cai: 19s; --atraso: -7s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(11) { left: 92%; --cai: 26s; --atraso: -20s; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(12) { left: 97%; --cai: 17s; --atraso: -1s; }
+
+.planos[data-tema="natal"] .natal__neve i:nth-child(3n) b { width: 4px; height: 4px; opacity: .5; }
+.planos[data-tema="natal"] .natal__neve i:nth-child(4n) b { width: 8px; height: 8px; opacity: .8; }
+
+/* sem animação (antes do load, movimento reduzido), os flocos ficam
+   espalhados pela altura, parados */
+.planos[data-tema="natal"] .natal__neve i:nth-child(odd) { transform: translateY(38%); }
+.planos[data-tema="natal"] .natal__neve i:nth-child(3n) { transform: translateY(66%); }
+.planos[data-tema="natal"] .natal__neve i:nth-child(4n) { transform: translateY(14%); }
+
+/* ---------- os presentes ---------- */
+.planos[data-tema="natal"] .plano .card {
+    isolation: isolate;
+    background: linear-gradient(to bottom, #12060a, #1c0a10);
+    border-color: rgb(233 196 106 / .35);
+    --fita-1: var(--natal-ouro-escuro);
+    --fita-2: var(--natal-ouro-claro);
+    --fita-3: #6f4d18;
+}
+
+/* fita de cetim cruzando o topo: camada de fundo do próprio card */
+.planos[data-tema="natal"] .plano .card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 18px;
+    height: 22px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--fita-1) 0%, var(--fita-2) 35%, var(--fita-1) 60%, var(--fita-3) 100%);
+    box-shadow: 0 2px 6px rgb(0 0 0 / .35);
+}
+
+.planos[data-tema="natal"] .plano .card .title {
+    background: linear-gradient(to bottom, #2a0b12, #12060a);
+    border-color: rgb(233 196 106 / .45);
+}
+
+/* o Sênior: dourado de Natal, fita vermelha e laço */
+.planos[data-tema="natal"] .plano .card.card--copa {
+    --fita-1: var(--natal-verm);
+    --fita-2: var(--natal-verm-claro);
+    --fita-3: var(--natal-verm-escuro);
+    border-color: var(--natal-ouro);
+    box-shadow:
+        0 0 0 1px rgb(233 196 106 / .55),
+        0 0 26px rgb(233 196 106 / .45),
+        0 0 70px rgb(200 16 46 / .35);
+}
+
+.planos[data-tema="natal"] .plano .card.card--copa::after {
+    background: radial-gradient(ellipse at 50% 0%, rgb(233 196 106 / .20) 0%, rgb(200 16 46 / .08) 40%, transparent 72%);
+}
+
+/* laço: SVG em data URI (nenhuma requisição), no canto do título. Não sobe
+   mais que ~10px acima do título: o carrossel corta (overflow) a partir dali */
+.planos[data-tema="natal"] .plano .card--copa .title::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    right: -26px;
+    width: 58px;
+    height: 45px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 58'%3E%3Cpath d='M37 30 C20 8 2 10 6 26 C9 38 26 36 37 30Z' fill='%23C8102E'/%3E%3Cpath d='M37 30 C54 8 72 10 68 26 C65 38 48 36 37 30Z' fill='%23C8102E'/%3E%3Cpath d='M34 28 C22 14 10 14 11 22 C18 18 27 22 34 28Z M40 28 C52 14 64 14 63 22 C56 18 47 22 40 28Z' fill='%23ff6b7a' opacity='.7'/%3E%3Cpath d='M33 32 L22 56 L30 52 L35 57 L37 34Z M41 32 L52 56 L44 52 L39 57 L37 34Z' fill='%23a50d23'/%3E%3Ccircle cx='37' cy='30' r='6' fill='%23ff6b7a'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* "12x", "ou" e "à vista": do azul para o dourado da fita (texto em
+   degradê, como antes). No escuro o tom mais escuro do degradê dá ≥ 7:1 sobre
+   o card; no claro (Bitcoin) vale o dourado ESCURO da fita (≈ 5,3:1 sobre o
+   branco) — o claro sumiria ali. */
+.planos[data-tema="natal"] .plano .card .price .js-price-parcel span,
+.planos[data-tema="natal"] .plano .card .price .js-price-avista span {
+    background: linear-gradient(180deg, #C9973A 0%, var(--natal-ouro-claro) 45%, #D4A843 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.planos.white[data-tema="natal"] .plano .card .price .js-price-parcel span,
+.planos.white[data-tema="natal"] .plano .card .price .js-price-avista span {
+    background: linear-gradient(180deg, var(--natal-ouro-escuro) 0%, #7d581c 50%, #6f4d18 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+/* selo do Sênior ("O plano dos traders mais positivos"): etiqueta de presente
+   no MESMO dourado da fita (o laranja de sempre brigava com ele), texto
+   vermelho escuro (≥ 6,7:1 no tom mais escuro do degradê). O deslize da
+   camada (::after, transform) e o brilho (::before) continuam como são. */
+.planos[data-tema="natal"] .card--copa .card-tarja {
+    color: #5c0711;
+    text-shadow: 0 1px 0 rgb(255 245 210 / .55);
+    background: linear-gradient(100deg, #D9AE52 0%, var(--natal-ouro-claro) 50%, #E2BC63 100%);
+    box-shadow:
+        inset 0 -1px 0 rgb(140 100 32 / .55),
+        inset 0 1px 0 rgb(255 250 225 / .7),
+        0 4px 14px rgb(0 0 0 / .35),
+        0 0 0 1px rgb(140 100 32 / .45);
+}
+
+.planos[data-tema="natal"] .card--copa .card-tarja::after {
+    background: linear-gradient(100deg, #D9AE52 0%, #E2BC63 18%, var(--natal-ouro-claro) 38%, #FBEAB8 56%, var(--natal-ouro-claro) 72%, #D9AE52 100%);
+}
+
+/* CTAs em vermelho de cetim (o brilho que já passa no hover, por
+   transform, faz o "cetim") */
+.planos[data-tema="natal"] .plano .card .js-checkout {
+    --btn-grad: linear-gradient(90deg, #7d0a17 0%, #C8102E 50%, #e0283f 100%);
+    --btn-escuro: 125 10 23;
+    --btn-claro: 224 40 63;
+}
+
+/* textos da seção sobre o vermelho: a nota de rodapé era 50% de branco
+   (≈ 3,4:1 sobre este fundo); aqui sobe para passar de 4,5:1 */
+.planos[data-tema="natal"] p.obs {
+    color: rgb(255 255 255 / .86);
+}
+
+.planos[data-tema="natal"] .plano .swiper-pagination button {
+    color: rgb(255 255 255 / .78);
+}
+
+/* ---------- cupom: destaque segue o tema ----------
+   escuro: branco com brilho leve sobre o vermelho; claro: a cor do
+   campanha.json (--cz-cor, posta pelo gerador) sobre a neve. */
+.planos[data-tema="natal"] .cupom-z7 {
+    --cz-d1: #ffffff;
+    --cz-d2: #ffffff;
+    --cz-f0: var(--natal-ouro-escuro);
+    --cz-f1: var(--natal-ouro);
+    --cz-f2: var(--natal-ouro-claro);
+    --cz-glow: rgb(233 196 106 / .5);
+    --cz-glow2: rgb(233 196 106 / .22);
+}
+
+.planos[data-tema="natal"] .cupom-z7__dt {
+    text-shadow: 0 0 12px rgb(255 255 255 / .45);
+}
+
+.planos.white[data-tema="natal"] .cupom-z7 {
+    --cz-d1: var(--cz-cor, var(--czc-d1, #8E0A1C));
+    --cz-d2: var(--cz-cor, var(--czc-d2, #8E0A1C));
+    --cz-f0: var(--natal-verm-escuro);
+    --cz-f1: var(--natal-verm);
+    --cz-f2: var(--natal-verm-claro);
+    --cz-glow: rgb(200 16 46 / .35);
+    --cz-glow2: rgb(200 16 46 / .14);
+}
+
+.planos.white[data-tema="natal"] .cupom-z7__dt {
+    text-shadow: none;
+}
+
+/* ---------- tema claro (Bitcoin): versão neve ---------- */
+.planos.white[data-tema="natal"] {
+    background:
+        radial-gradient(circle at 30% 30%, rgb(200 16 46 / .10) 0 1.5px, transparent 2.5px) 0 0 / 40px 40px,
+        linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
+}
+
+.planos.white[data-tema="natal"] .natal__neve b {
+    background: #c9d6e6;
+    opacity: .9;
+}
+
+.planos.white[data-tema="natal"] .plano .card {
+    background: linear-gradient(to bottom, #ffffff, #f6f8fb);
+    border-color: rgb(200 16 46 / .25);
+}
+
+.planos.white[data-tema="natal"] .plano .card .title {
+    background: linear-gradient(to bottom, #8E0A1C, #6d0815);
+    border-color: rgb(200 16 46 / .4);
+}
+
+.planos.white[data-tema="natal"] .plano .card .title h3 {
+    color: #ffffff;
+}
+
+.planos.white[data-tema="natal"] p.obs {
+    color: #4a1a20;
+}
+
+/* a nota do card ("*Plataforma gratuita…") é branca a 70% — invisível no
+   card claro (bug que já existe fora do tema; aqui o tema corrige) */
+.planos.white[data-tema="natal"] .plano .card .js-plan-footnote {
+    color: #4a1a20 !important; /* o blackPlanos.js escreve a cor inline */
+    opacity: 1 !important;
+}
+
+.planos.white[data-tema="natal"] .plano .swiper-pagination button {
+    color: #6d0815;
+}
+
+/* ---------- animações: só depois do load, com a seção na tela e a aba visível ---------- */
+@keyframes natal-pisca {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+}
+
+@keyframes natal-cai {
+    from { transform: translateY(-2%); }
+    to { transform: translateY(100%); }
+}
+
+@keyframes natal-balanca {
+    from { transform: translateX(-10px); }
+    to { transform: translateX(10px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    body:where(.anima-ociosas) .planos[data-tema="natal"] .natal__luzes span {
+        animation: natal-pisca 2.4s ease-in-out infinite;
+    }
+
+    body:where(.anima-ociosas) .planos[data-tema="natal"] .natal__luzes span:nth-child(4n+2) { animation-delay: .6s; }
+    body:where(.anima-ociosas) .planos[data-tema="natal"] .natal__luzes span:nth-child(4n+3) { animation-delay: 1.2s; }
+    body:where(.anima-ociosas) .planos[data-tema="natal"] .natal__luzes span:nth-child(4n+4) { animation-delay: 1.8s; }
+
+    body:where(.anima-ociosas) .planos[data-tema="natal"] .natal__neve i {
+        animation: natal-cai var(--cai, 20s) linear var(--atraso, 0s) infinite;
+    }
+
+    body:where(.anima-ociosas) .planos[data-tema="natal"] .natal__neve b {
+        animation: natal-balanca 4s ease-in-out infinite alternate;
+    }
+
+    .planos[data-tema="natal"] .natal--pausado span,
+    .planos[data-tema="natal"] .natal--pausado i,
+    .planos[data-tema="natal"] .natal--pausado b {
+        animation-play-state: paused !important;
+    }
+}

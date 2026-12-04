@@ -177,9 +177,7 @@ section#divisa .cards .card h3 span{filter:none;text-shadow:0 0 18px rgba(29,164
 .ba-hero__bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;border-radius:inherit;pointer-events:none}
 .ba-card--hero:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse 68% 58% at 50% 50%,rgba(0,2,5,.62) 0%,rgba(0,2,5,.24) 62%,transparent 100%),linear-gradient(to top,#00020580,#00040c29 45%,#000b1c42)}
 .ba-card--video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;border-radius:inherit}
-.planos{overflow:hidden;position:relative}
 .planos img.bg{position:absolute;width:100%;height:100%;object-fit:cover;top:0;left:0;z-index:0}
-.planos:before,.planos:after{content:"";position:absolute;width:100%;height:2px;top:0;left:0;right:0;background:linear-gradient(to right,transparent,#023c83,#0080c9,#023c83,transparent);z-index:2}
 body section.planos .wrapper .swiper.mySwiper4{overflow:inherit}
 body section.planos .wrapper .swiper.mySwiper11{overflow:inherit}
 @media (max-width: 1079.98px){.planos .swiper-button-prev,.planos .swiper-button-next{display:none}}
@@ -187,7 +185,6 @@ body section.planos .wrapper .swiper.mySwiper11{overflow:inherit}
 @media (min-width: 1080px){body section.planos .wrapper .swiper.mySwiper4{overflow:hidden}
 body section.planos .wrapper .swiper.mySwiper11{overflow:hidden}
 section.planos .swiper:before,section.planos .swiper:after{content:"";position:absolute;top:0;width:20rem;height:100%;z-index:2;display:none}}
-.planos.tema:before,.planos.tema:after{content:"";position:absolute;width:100%;height:2px;top:0;left:0;right:0;background:linear-gradient(to right,transparent,#ffffff24,#ffffff,#ffffff1d,transparent);z-index:2}
 .textBotoes p{display:none}
 body:where(.anima-ociosas) .planos .card--copa .card-tarja:before{animation:seniorTarjaShine 5.5s ease-in-out infinite}
 body:where(.anima-ociosas) .planos .card--copa .card-tarja:after{animation:seniorTarjaDesliza 9s ease-in-out infinite}
@@ -350,6 +347,9 @@ body:has(#home.hero--black) section#divisa .cards .borderCard.dois{transform:tra
 @media (max-width: 1079.98px){#author .autor__cnpj{display:none}}
 @media (max-width: 1079.98px){footer .logo:has(.rodape__cnpj)>p:not(.rodape__cnpj){display:none}}
 @media (min-width: 1080px){footer .rodape__cnpj{display:none}}
+.planos .natal{display:none}
+.planos[data-tema=natal]>img.bg{display:none}
+@media (max-width: 767.98px){.planos[data-tema=natal] .natal__luzes span:nth-child(n+15){display:none}}
 html.lenis,html.lenis body{height:auto}
 @font-face{font-family:TT Fors fallback;src:local("Arial");size-adjust:110%;ascent-override:105%;descent-override:35%;line-gap-override:0%}
 @font-face{font-family:NCS fallback;src:local("Arial");size-adjust:127%;ascent-override:95%;descent-override:40%;line-gap-override:0%}
@@ -557,8 +557,8 @@ html.lenis,html.lenis body{height:auto}
 [data-aos=fade-down]{transform:translate3d(0,-100px,0)}
 [data-aos=fade-right]{transform:translate3d(-100px,0,0)}
 [data-aos=fade-up-left]{transform:translate3d(100px,100px,0)}</style>
-  <link rel="stylesheet" href="./dist/home.cb4fcf2f.css" media="print" onload="this.media='all';this.onload=null">
-  <noscript><link rel="stylesheet" href="./dist/home.cb4fcf2f.css"></noscript>
+  <link rel="stylesheet" href="./dist/home.ee16cbc5.css" media="print" onload="this.media='all';this.onload=null">
+  <noscript><link rel="stylesheet" href="./dist/home.ee16cbc5.css"></noscript>
 
   <!-- C4: preconnect para os terceiros que restam na janela inicial
        (jquery, lenis/ionicons no unpkg, gsap/countUp no cdnjs) — 1 RTT
@@ -1062,9 +1062,20 @@ html.lenis,html.lenis body{height:auto}
   </div>
 
     <!-- PLANOS — Mini Índice/Dólar + Bitcoin (dobra unificada) -->
-  <section id="plan" class="planos tema secao--divisor-candles secao--divisor-desce" data-asset="indice">
+  <section id="plan" class="planos tema secao--divisor-candles secao--divisor-desce" data-asset="indice" data-tema="natal">
     <img width="1920" height="1080" class="bg bg--ativo bg--indice" src="./assets/bg2-1920.webp" alt="">
     <img width="1920" height="1080" class="bg bg--ativo bg--bit" loading="lazy" decoding="async" aria-hidden="true" src="./assets/bg planos white.webp" alt="">
+
+    <!-- Tema de Natal (css/natalPlanos.css): liga e desliga POR COMMIT, pelo
+         data-tema="natal" neste <section> (sem data de fim: nenhuma data é
+         comunicada nesta campanha). Sem o atributo este bloco fica escondido e
+         a seção é a de sempre. Luzes e neve só animam depois do load; o inline
+         abaixo pausa tudo fora da tela e com a aba oculta. -->
+    <div class="natal" aria-hidden="true">
+      <div class="natal__luzes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="natal__neve"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+      <script>(function(n){var s=n.parentNode;if(s.getAttribute('data-tema')!=='natal'||!('IntersectionObserver' in window))return;var v=false;function e(){n.classList.toggle('natal--pausado',!(v&&!document.hidden))}new IntersectionObserver(function(x){v=x[0].isIntersecting;e()}).observe(s);document.addEventListener('visibilitychange',e);e()})(document.currentScript.parentNode)</script>
+    </div>
 
     <div class="wrapper planos-topo-wrapper">
       <div class="planos-topo-grid">

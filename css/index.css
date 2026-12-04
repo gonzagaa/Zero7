@@ -37,6 +37,7 @@
 @import url("./verificado.css?v=v96-30dias-nov24");
 @import url("./25k.css?v=v96-30dias-nov24");
 @import url("./cupom.css?v=v96-30dias-nov24");
+@import url("./natalPlanos.css?v=v96-30dias-nov24");
 
 /* Lenis 1.1.14 (MIT) — o lenis.css do unpkg tinha 244 bytes e era
    <link> no <head>: uma requisição cross-origin, com DNS e TLS, para
