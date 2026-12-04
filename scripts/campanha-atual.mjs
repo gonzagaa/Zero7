@@ -26,7 +26,7 @@ if (argv[0] === '--conferir') {
   const problemas = conferirCampanhaAtual(atual, html, planos);
   if (problemas.length) sai(`${ARQUIVO}:\n  ✗ ${problemas.join('\n  ✗ ')}`);
   const a = JSON.parse(atual);
-  console.log(`${ARQUIVO} ok: ${a.ativa ? `campanha "${a.campanha.slug}" até ${a.campanha.fim}, ${a.campanha.condicoes.length} condição(ões)` : 'nenhuma campanha ativa'}`);
+  console.log(`${ARQUIVO} ok: ${a.ativa ? `campanha "${a.campanha.slug}"${a.campanha.fim ? ` até ${a.campanha.fim}` : " (sem prazo comunicado)"}, ${a.campanha.condicoes.length} condição(ões)` : 'nenhuma campanha ativa'}`);
   process.exit(0);
 }
 
@@ -44,5 +44,5 @@ const problemas = conferirCampanhaAtual(fs.readFileSync(ARQ, 'utf8'), html, plan
 if (problemas.length) sai(`gerado, mas não confere:\n  ✗ ${problemas.join('\n  ✗ ')}`);
 spawnSync('git', ['add', '--', ARQUIVO], { cwd: RAIZ });
 console.log(obj.ativa
-  ? `${ARQUIVO}: campanha "${obj.campanha.slug}" (${obj.campanha.inicio} → ${obj.campanha.fim}), ${obj.campanha.desconto_anunciado}, ${obj.campanha.condicoes.length} condição(ões): ${obj.campanha.condicoes.map((c) => `${c.id} até ${c.fim}`).join('; ')} — no stage`
+  ? `${ARQUIVO}: campanha "${obj.campanha.slug}" (${obj.campanha.fim || obj.campanha.inicio ? `${obj.campanha.inicio ?? "—"} → ${obj.campanha.fim ?? "—"}` : "sem prazo comunicado"}), ${obj.campanha.desconto_anunciado}, ${obj.campanha.condicoes.length} condição(ões): ${obj.campanha.condicoes.map((c) => (c.fim ? `${c.id} até ${c.fim}` : c.id)).join('; ')} — no stage`
   : `${ARQUIVO}: nenhuma campanha ativa — no stage`);

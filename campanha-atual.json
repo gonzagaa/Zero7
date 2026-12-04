@@ -1,8 +1,59 @@
 {
   "schema": 2,
-  "gerado_em": "2026-12-04T11:25:47-03:00",
-  "ativa": false,
-  "estado": "nenhuma campanha ativa",
-  "campanha": null,
-  "integridade": "sha256:7071a0de5a8664c8060afa4889a70645549862fe95900ce8c2225a0966fa444c"
+  "gerado_em": "2026-12-04T11:29:46-03:00",
+  "ativa": true,
+  "estado": "campanha ativa",
+  "campanha": {
+    "slug": "natal-presentes",
+    "nome": "Natal de Presentes Zero7",
+    "prazo": {
+      "informar_ao_cliente": false,
+      "instrucao": "Não informe ao cliente o prazo da oferta."
+    },
+    "fuso": "America/Sao_Paulo",
+    "desconto_anunciado": "75% OFF",
+    "tarja": {
+      "textos": [
+        "75% OFF + REINÍCIO ILIMITADO NA SUA AVALIAÇÃO DE 60 DIAS.",
+        "NATAL DE PRESENTES ZERO7"
+      ]
+    },
+    "cupom": {
+      "titulo": "75% OFF + reinício ilimitado",
+      "subtitulo": "Tire a ansiedade da jogada e recomece quantas vezes precisar.",
+      "codigo": null
+    },
+    "precos": {
+      "url": "/home/script/planos.json",
+      "modo": "reinicio",
+      "planos": [
+        "trainee",
+        "junior",
+        "pleno",
+        "senior",
+        "expert",
+        "master",
+        "bit_trainee",
+        "bit_junior"
+      ],
+      "campo_de": "oldPrice",
+      "campo_por": "avista"
+    },
+    "condicoes": [
+      {
+        "id": "desconto-75-off",
+        "texto": [
+          "75% OFF + REINÍCIO ILIMITADO NA SUA AVALIAÇÃO DE 60 DIAS."
+        ]
+      },
+      {
+        "id": "reinicio-ilimitado",
+        "texto": [
+          "Ao adquirir seu plano durante o Natal de Presentes Zero7, você ganha 75% de desconto. Se atingir o limite de perda total da avaliação, pode recomeçar no pregão seguinte. O reinício pode ser usado quantas vezes precisar dentro do prazo original de 60 dias da avaliação."
+        ],
+        "observacao": "As demais regras da avaliação permanecem vigentes. Consulte o regulamento da Zero7 para ver todos os detalhes."
+      }
+    ]
+  },
+  "integridade": "sha256:45c93a45c70e2e9b2a95c04e2480bf94af9288c38bcfd5137812871d696ea22c"
 }

@@ -263,7 +263,7 @@ if (cupom) {
   try { trocaCupom = trocarCupom(html, markupCupom(cupom)); } catch (e) { aborta(`index.html: ${e.message}`); }
   html = trocaCupom.html;
   const cores = cupom.paleta ? `cor ${cupom.cor} (contraste escuro ${cupom.paleta.contrastes.escuro.toFixed(1)}:1, claro ${cupom.paleta.contrastes.claro.toFixed(1)}:1)` : 'paleta Água do CSS';
-  cupomResumo = `cupom: "${cupom.titulo}", ${cupom.linhas.length} linha(s) de subtítulo, ${cores}${cupom.info ? `, botão "${cupom.info.rotulo}" + popup até ${cupom.info.fim}` : ''}${trocaCupom.mudou ? '' : ' — igual ao que já estava'}`;
+  cupomResumo = `cupom: "${cupom.titulo}", ${cupom.linhas.length} linha(s) de subtítulo, ${cores}${cupom.info ? `, botão "${cupom.info.rotulo}" + popup${cupom.info.fim ? ` até ${cupom.info.fim}` : " (sem data: sai por commit)"}` : ''}${trocaCupom.mudou ? '' : ' — igual ao que já estava'}`;
 }
 linha(cupomResumo);
 
@@ -303,7 +303,7 @@ try {
   const ca = gerarCampanhaAtual(campanha, html, planosJson);
   fs.writeFileSync(path.join(RAIZ, ARQ_CAMPANHA), serializar(ca));
   campanhaResumo = ca.ativa
-    ? `${ARQ_CAMPANHA}: ${ca.campanha.inicio} → ${ca.campanha.fim}, ${ca.campanha.desconto_anunciado}, condições: ${ca.campanha.condicoes.map((c) => `${c.id} até ${c.fim}`).join('; ')}`
+    ? `${ARQ_CAMPANHA}: ${ca.campanha.prazo && ca.campanha.prazo.informar_ao_cliente === false ? "sem prazo comunicado (instrução ao robô: não informar)" : `${ca.campanha.inicio ?? "—"} → ${ca.campanha.fim ?? "—"}`}, ${ca.campanha.desconto_anunciado}, condições: ${ca.campanha.condicoes.map((c) => (c.fim ? `${c.id} até ${c.fim}` : c.id)).join('; ')}`
     : `${ARQ_CAMPANHA}: nenhuma campanha ativa (o "fim" do "publico" já passou)`;
 } catch (e) {
   git('restore', '--worktree', '--', 'index.html');

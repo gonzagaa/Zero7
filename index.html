@@ -621,15 +621,10 @@ html.lenis,html.lenis body{height:auto}
 
 <body id="body" class="smooth-scroll-wrapper home">
 
-  <!-- Tarja promo — DESLIGADA em 04/12/2026 (pedido do Gustavo: oferta fora
-       do ar até a próxima campanha; preços e checkouts seguem). O bloco fica
-       DENTRO do <template id="tarja-desligada">: conteúdo de template não é
-       renderizado, não baixa imagem nem vídeo e não existe para os scripts
-       (o contador sai sem #countdownPromo, o tarjaVideo.js sem o vídeo). A
-       classe activeCountdown saiu da nav junto (regra 17). Religar: o npm
-       run tarja faz sozinho (tira o <template> e volta a classe); à mão, as
-       duas coisas. Datas do contador em prazosPromo, no fim da página. -->
-  <template id="tarja-desligada">
+  <!-- Tarja promo (datas do contador em prazosPromo, no script do countdown
+       no fim da página). Desligar fora de campanha: README, "Tirar a oferta
+       do ar" — o bloco vai para um <template id="tarja-desligada"> e a nav
+       perde a classe activeCountdown (regra 17). -->
   <div data-aos="fade-down" class="tarjaImage">
 
     <div class="countdown countdown--promo" id="countdownPromo">
@@ -670,18 +665,17 @@ html.lenis,html.lenis body{height:auto}
            (regras 17 e 21). O contador só muda com --contador. -->
       <span class="tarjaMidia">
         <picture>
-          <source media="(min-width: 1080px)" srcset="./assets/tarjapopup/tarja-trader-perfeito-desk-poster.avif" width="2370" height="94">
-          <img decoding="async" width="1040" height="142" src="./assets/tarjapopup/tarja-trader-perfeito-mob-poster.avif" alt="">
+          <source media="(min-width: 1080px)" srcset="./assets/tarjapopup/tarja-natal-presentes-desk-poster.avif" width="2370" height="94">
+          <img decoding="async" width="1040" height="142" src="./assets/tarjapopup/tarja-natal-presentes-mob-poster.avif" alt="">
         </picture>
         <video class="tarjaVideo" muted playsinline loop preload="none" aria-hidden="true"
-          data-desk-webm="./assets/tarjapopup/tarja-trader-perfeito-desk.webm"
-          data-desk-mp4="./assets/tarjapopup/tarja-trader-perfeito-desk.mp4"
-          data-mob-webm="./assets/tarjapopup/tarja-trader-perfeito-mob.webm"
-          data-mob-mp4="./assets/tarjapopup/tarja-trader-perfeito-mob.mp4"></video>
+          data-desk-webm="./assets/tarjapopup/tarja-natal-presentes-desk.webm"
+          data-desk-mp4="./assets/tarjapopup/tarja-natal-presentes-desk.mp4"
+          data-mob-webm="./assets/tarjapopup/tarja-natal-presentes-mob.webm"
+          data-mob-mp4="./assets/tarjapopup/tarja-natal-presentes-mob.mp4"></video>
       </span>
     </a>
   </div>
-  </template>
 
   <!-- C4: a classe activeCountdown nasce NO MARKUP — campanha no ar =
        classe no HTML, como a tarja já está no HTML. O script do contador
@@ -689,7 +683,7 @@ html.lenis,html.lenis body{height:auto}
        classe, e o de ativação vira no-op. Quem desligar a campanha no HTML
        tira a tarja E esta classe. Sem isso, a classe chegava ~2,9s depois
        do primeiro paint e a nav saltava 121px (CLS medido no lote B). -->
-  <nav data-aos="fade-down" data-aos-once="true" id="navigation">
+  <nav data-aos="fade-down" data-aos-once="true" id="navigation" class="activeCountdown">
     <div class="wrapper">
 
       <a class="logo" href="#home">
@@ -1083,7 +1077,27 @@ html.lenis,html.lenis body{height:auto}
                entre as marcas sai de scripts/lib/cupom.mjs: troque pelo bloco
                "cupom" do campanha.json (npm run tarja), não à mão. -->
           <!-- cupom:inicio -->
-
+          <!-- cupom:fonte {"titulo":"75% OFF + reinício ilimitado","subtitulo":"Tire a ansiedade da jogada e recomece ==quantas vezes precisar==.","cor":"#BC2236","info":{"rotulo":"Como funciona o reinício","titulo":"Como funciona o reinício","texto":"Ao adquirir seu plano durante o Natal de Presentes Zero7, você ganha **75% de desconto**. Se atingir o limite de perda total da avaliação, pode **recomeçar no pregão seguinte**. O reinício pode ser usado **quantas vezes precisar** dentro do prazo original de **60 dias** da avaliação.","nota":"As demais regras da avaliação permanecem vigentes. Consulte o regulamento da Zero7 para ver todos os detalhes."}} -->
+          <div class="cupom-z7" data-cupom style="--cze-d1:#E5AAB2;--cze-d2:#D06472;--cze-f0:#B15561;--cze-f1:#D06472;--cze-f2:#E5AAB2;--cze-glow:rgb(188 34 54 / 0.55);--cze-glow2:rgb(188 34 54 / 0.25);--czc-d1:#BC2236;--czc-d2:#AD1F32;--czc-f0:#841826;--czc-f1:#A51E30;--czc-f2:#D36F7C;--czc-glow:rgb(165 30 48 / 0.45);--czc-glow2:rgb(165 30 48 / 0.18);--cz-cor:#BC2236">
+            <p class="cupom-z7__titulo"><span class="cupom-z7__mask"><span class="cupom-z7__mi">75% OFF + reinício ilimitado</span></span></p>
+            <span class="cupom-z7__filete" aria-hidden="true"><span class="cupom-z7__luz"></span></span>
+            <p class="cupom-z7__sub">
+              <span class="cupom-z7__linha">Tire a ansiedade da jogada e recomece <span class="cupom-z7__cola"><strong class="cupom-z7__d cupom-z7__d--1"><span class="cupom-z7__dt">quantas vezes precisar</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">quantas vezes precisar</span></span></strong>.</span></span>
+            </p>
+            <button type="button" class="cupom-z7__info" data-cupom-info aria-haspopup="dialog" aria-controls="cupom-info"><svg class="cupom-z7__info-ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 8.6v5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="5.9" r="1.1" fill="currentColor"/></svg><span>Como funciona o reinício</span></button>
+            <dialog class="cupom-info" id="cupom-info" aria-labelledby="cupom-info-titulo">
+              <div class="cupom-info__painel" data-lenis-prevent>
+                <form method="dialog" class="cupom-info__fechar"><button type="submit" class="cupom-info__x" aria-label="Fechar"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></form>
+                <h2 class="cupom-info__titulo" id="cupom-info-titulo">Como funciona o reinício</h2>
+                <div class="cupom-info__texto">
+                  <p>Ao adquirir seu plano durante o Natal de Presentes Zero7, você ganha <b>75% de desconto</b>. Se atingir o limite de perda total da avaliação, pode <b>recomeçar no pregão seguinte</b>. O reinício pode ser usado <b>quantas vezes precisar</b> dentro do prazo original de <b>60 dias</b> da avaliação.</p>
+                </div>
+                <p class="cupom-info__nota">As demais regras da avaliação permanecem vigentes. Consulte o regulamento da Zero7 para ver todos os detalhes.</p>
+                <form method="dialog" class="cupom-info__rodape"><button type="submit" class="cupom-info__ok">Entendi</button></form>
+              </div>
+            </dialog>
+            <script>(function(c){if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)c.setAttribute('data-anim','pendente')})(document.currentScript.parentNode)</script>
+          </div>
           <!-- cupom:fim -->
       </div>
 

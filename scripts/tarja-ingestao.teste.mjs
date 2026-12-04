@@ -83,7 +83,8 @@ caso('sem o bloco da tarja, lança em vez de mexer em outro <a>', () => {
   assert.throws(() => trocarHrefTarja('<html><a href="#plan">x</a></html>', '#faq'));
 });
 caso('tarja desligada (<template>) religa: tira o template, volta activeCountdown na nav; ligada, não mexe', () => {
-  if (lido.includes('<template id="tarja-desligada">')) {
+  // o elemento (não a citação em prosa no comentário neutro, que fica com a tarja ligada)
+  if (/<template id="tarja-desligada">\r?\n/.test(lido)) {
     const r = religarTarja(lido);
     assert.equal(r.religou, true);
     // o ELEMENTO saiu (o nome segue citado, em prosa, no comentário neutro)
