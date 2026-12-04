@@ -6,7 +6,7 @@
       {
         "id": "60dias",
         "label": "Planos 30 dias",
-        "active": true,
+        "active": false,
         "footnote": "*Plataforma gratuita por 30 dias. Após, cobrança mensal."
       },
       {
@@ -17,7 +17,8 @@
       {
         "id": "reinicio",
         "label": "Planos com Rein\u00edcio",
-        "active": false
+        "active": true,
+        "footnote": "*Plataforma gratuita por 30 dias. Após, cobrança mensal."
       }
     ]
   },
@@ -139,60 +140,60 @@
   },
   "reinicio": {
     "trainee": {
-      "oldPrice": "R$ 767,00",
-      "parcel": "12x R$30,68",
-      "avista": "ou R$306,80 à vista",
+      "oldPrice": "R$ 627,00",
+      "parcel": "12x R$15,68",
+      "avista": "ou R$156,75 à vista",
       "checkout": "https://app.zero7.com.br/checkout/522fa1",
-      "maxDias": "60 + reinício"
+      "maxDias": "60"
     },
     "junior": {
-      "oldPrice": "R$ 1.027,00",
-      "parcel": "12x R$41,08",
-      "avista": "ou R$410,80 à vista",
+      "oldPrice": "R$ 917,00",
+      "parcel": "12x R$22,93",
+      "avista": "ou R$229,25 à vista",
       "checkout": "https://app.zero7.com.br/checkout/16fe6c",
-      "maxDias": "60 + reinício"
+      "maxDias": "60"
     },
     "pleno": {
-      "oldPrice": "R$ 1.997,00",
-      "parcel": "12x R$59,91",
-      "avista": "ou R$599,10 à vista",
-      "checkout": "https://app.zero7.com.br/checkout/eb9d60",
-      "maxDias": "60 + reinício"
+      "oldPrice": "R$ 1.837,00",
+      "parcel": "12x R$45,93",
+      "avista": "ou R$459,25 à vista",
+      "checkout": "https://app.zero7.com.br/checkout/3d4156",
+      "maxDias": "60"
     },
     "senior": {
-      "oldPrice": "R$ 3.227,00",
-      "parcel": "12x R$96,81",
-      "avista": "ou R$968,10 à vista",
-      "checkout": "https://zero7.com.br/copa-zero7/",
-      "maxDias": "60 + reinício"
+      "oldPrice": "R$ 3.047,00",
+      "parcel": "12x R$76,18",
+      "avista": "ou R$761,75 à vista",
+      "checkout": "https://app.zero7.com.br/checkout/0481e7",
+      "maxDias": "60"
     },
     "expert": {
-      "oldPrice": "R$ 4.997,00",
-      "parcel": "12x R$199,88",
-      "avista": "ou R$1.998,80 à vista",
+      "oldPrice": "R$ 4.867,00",
+      "parcel": "12x R$121,68",
+      "avista": "ou R$1.216,75 à vista",
       "checkout": "https://app.zero7.com.br/checkout/8f4197",
-      "maxDias": "60 + reinício"
+      "maxDias": "60"
     },
     "master": {
-      "oldPrice": "R$ 6.027,00",
-      "parcel": "12x R$241,08",
-      "avista": "ou R$2.410,80 à vista",
+      "oldPrice": "R$ 5.937,00",
+      "parcel": "12x R$148,43",
+      "avista": "ou R$1.484,25 à vista",
       "checkout": "https://app.zero7.com.br/checkout/e64380",
-      "maxDias": "60 + reinício"
+      "maxDias": "60"
     },
     "bit_trainee": {
-      "oldPrice": "R$ 767,00",
-      "parcel": "12x R$30,68",
-      "avista": "ou R$306,80 à vista",
+      "oldPrice": "R$ 627,00",
+      "parcel": "12x R$15,68",
+      "avista": "ou R$156,75 à vista",
       "checkout": "https://app.zero7.com.br/checkout/40238d",
-      "maxDias": "60 + reinício"
+      "maxDias": "60"
     },
     "bit_junior": {
-      "oldPrice": "R$ 1.027,00",
-      "parcel": "12x R$41,08",
-      "avista": "ou R$410,80 à vista",
+      "oldPrice": "R$ 917,00",
+      "parcel": "12x R$22,93",
+      "avista": "ou R$229,25 à vista",
       "checkout": "https://app.zero7.com.br/checkout/c44cad",
-      "maxDias": "60 + reinício"
+      "maxDias": "60"
     }
   }
 }
