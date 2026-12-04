@@ -70,3 +70,23 @@ export function cobertura(mw, mh, w, h) {
   else { sh = h; sw = Math.ceil(mw * h / mh - 1e-9); }
   return { sw, sh, cortaX: sw - w, cortaY: sh - h };
 }
+
+// Tarja DESLIGADA (fora de campanha, dez/2026): o bloco .tarjaImage fica
+// dentro de <template id="tarja-desligada"> — não renderiza, não baixa nada
+// e não existe para os scripts — e a nav fica sem a classe activeCountdown
+// (regra 17). religarTarja desfaz as duas coisas e troca o comentário de
+// "DESLIGADA" por um neutro; o npm run tarja chama no começo do passo 3.
+// Devolve { html, religou }.
+const NAV_SEM = '<nav data-aos="fade-down" data-aos-once="true" id="navigation">';
+const NAV_COM = '<nav data-aos="fade-down" data-aos-once="true" id="navigation" class="activeCountdown">';
+const RE_TEMPLATE = /( *)<template id="tarja-desligada">\r?\n([\s\S]*?)\r?\n *<\/template>/;
+const RE_COMENTARIO_DESLIGADA = /<!-- Tarja promo — DESLIGADA[\s\S]*?-->/;
+export function religarTarja(html) {
+  if (!RE_TEMPLATE.test(html)) return { html, religou: false };
+  if (!html.includes(NAV_SEM)) throw new Error('tarja desligada, mas a nav não está como esperado (sem a classe activeCountdown)');
+  const eol = html.includes('\r\n') ? '\r\n' : '\n';
+  let h = html.replace(RE_TEMPLATE, '$2');
+  h = h.replace(RE_COMENTARIO_DESLIGADA, ['<!-- Tarja promo (datas do contador em prazosPromo, no script do countdown', '       no fim da página). Desligar fora de campanha: README, "Tirar a oferta', '       do ar" — o bloco vai para um <template id="tarja-desligada"> e a nav', '       perde a classe activeCountdown (regra 17). -->'].join(eol));
+  h = h.replace(NAV_SEM, NAV_COM);
+  return { html: h, religou: true };
+}

@@ -252,7 +252,6 @@ body.menu-expanded .menu-scrim{opacity:1;visibility:visible;transition:opacity v
 @media (max-width: 1079.98px){body.menu-expanded .menu{right:0;width:max-content;min-width:60vw;max-width:100vw;height:auto;min-height:60vh;max-height:100dvh;overflow-y:auto;padding-inline:2rem;align-items:stretch}}
 nav .logo .logo__icone{display:none}
 @media (min-width: 1080px){nav#navigation{left:0;right:0;margin-inline:auto;width:calc(min(var(--container-max),100%) - 4.8rem);top:1.8rem;height:6rem;border:.1rem solid rgb(255 255 255 / .1);border-radius:var(--raio-md) 0 var(--raio-md) 0;background-color:#0a0a0a52;-webkit-backdrop-filter:blur(1.8rem) saturate(1.3);backdrop-filter:blur(1.8rem) saturate(1.3);box-shadow:.25rem .3rem .8rem #0000002e,-.2rem -.25rem .7rem #ffffff03,inset 0 .1rem #ffffff08}
-nav#navigation.activeCountdown{border-radius:0 0 var(--raio-md) 0;border-top-color:transparent}
 nav#navigation .wrapper,nav#navigation.scroll .wrapper{width:100%;max-width:none;height:100%;margin:0;padding:0 1rem;gap:1.6rem}
 nav#navigation a.logo:has(.logo__icone){flex:none;display:flex;align-items:center;justify-content:center;width:4rem;height:4rem;min-height:0;border:.1rem solid rgb(255 255 255 / .06);border-radius:var(--raio-sm) 0 var(--raio-sm) 0;background-color:#ffffff0a;box-shadow:.25rem .3rem .8rem #0000002e;transition:background-color var(--dur-rapida) var(--curva-saida),border-color var(--dur-rapida) var(--curva-saida)}
 nav#navigation a.logo:has(.logo__icone) img:not(.logo__icone){display:none}
@@ -277,7 +276,6 @@ nav#navigation .menu .buttons #navButton .z7-btnx__label{text-shadow:0 .6rem 1.6
 nav#navigation .menu .buttons #navButton .z7-btnx__cap{display:none}
 @media (min-width: 1080px) and (prefers-reduced-motion: reduce){nav#navigation a.logo:has(.logo__icone),nav#navigation .menu ul li a,nav#navigation .menu .buttons .z7-btnx{transition:none}}
 @media (max-width: 1079.98px){nav#navigation{--recuo-topo: 1.2rem;--vao: .8rem;--topo-barra: var(--recuo-topo);top:var(--topo-barra);left:0;right:0;margin-inline:auto;width:calc(min(var(--container-max),100%) - 4.8rem);border:.1rem solid rgb(255 255 255 / .1);border-radius:var(--raio-md) 0 var(--raio-md) 0;background-color:#0a0a0a52;-webkit-backdrop-filter:blur(1.8rem) saturate(1.3);backdrop-filter:blur(1.8rem) saturate(1.3);box-shadow:.25rem .3rem .8rem #0000002e,inset 0 .1rem #ffffff08}
-nav#navigation.activeCountdown{--topo-barra: calc(var(--tarja-offset, 0px) + var(--recuo-topo) + var(--vao));top:var(--topo-barra)}
 nav#navigation .wrapper{flex-wrap:wrap;align-content:start;padding-top:calc((var(--nav-height) - .2rem - var(--alvo-toque)) / 2);padding-inline:1rem;column-gap:1.6rem;row-gap:0}
 nav#navigation a.logo:has(.logo__icone){flex:none;display:grid;place-items:center;width:var(--alvo-toque);height:var(--alvo-toque);min-height:0;border:.1rem solid rgb(255 255 255 / .06);border-radius:var(--raio-sm) 0 var(--raio-sm) 0;background-color:#ffffff0a;box-shadow:.25rem .3rem .8rem #0000002e;transition:background-color var(--dur-rapida) var(--curva-saida),border-color var(--dur-rapida) var(--curva-saida)}
 nav#navigation a.logo:has(.logo__icone) img:not(.logo__icone){display:none}
@@ -342,40 +340,9 @@ header p{font-size:var(--fs-500);line-height:1.4;color:var(--cor-corpo);margin-b
 :is(#ba,#topicos,#depoimentos,#faq,#contato) header h2+p{margin-top:var(--esp-2);margin-bottom:0}
 :is(#ba,#topicos,#depoimentos,#faq,#contato) header p+.btn{margin-top:var(--esp-4)}
 @media (min-width: 1080px){:is(#ba,#topicos,#depoimentos,#faq,#contato) header{margin-bottom:var(--esp-7)}}
-.tarjaImage{top:0;position:fixed;left:0;z-index:99}
-.tarjaImage a{display:block;line-height:0}
-.tarjaImage picture{display:contents}
-.tarjaImage .tarjaMidia{position:relative;display:block;width:100%;will-change:transform}
-.tarjaImage .tarjaMidia img{width:100%;height:100%;display:block}
-.tarjaImage .tarjaVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease;pointer-events:none}
-@media (prefers-reduced-motion: reduce){.tarjaImage .tarjaVideo{transition:none}}
-#navigation.activeCountdown{top:var(--tarja-offset, 0px)}
-@media (min-width: 1080px){#navigation.activeCountdown{top:max(0px,var(--tarja-offset, 0px) - 1px)}}
-.countdown--promo{display:flex;justify-content:center;align-items:center;gap:var(--esp-3);font-size:var(--corpo-legado-550);font-weight:var(--peso-black);letter-spacing:.3px;color:var(--cor-titulo-inverso);background:#fff;padding-block:.65rem;padding-inline:1rem}
-.countdown--promo div{display:flex;align-items:end;color:var(--cor-titulo-inverso)}
-.countdown--promo span:not(.label){display:inline-block;min-width:1.9ch;text-align:center;font-variant-numeric:tabular-nums}
-.countdown--promo .label{font-size:var(--fs-300);font-weight:var(--peso-forte);margin-top:-1px;margin-left:1px;opacity:.9}
-.tarjaImage p.text{color:var(--cor-titulo-inverso);font-size:var(--corpo-legado-350);font-weight:var(--peso-forte);text-transform:uppercase;letter-spacing:.6px;display:inline-flex;align-items:center;gap:var(--esp-1);margin-right:.35rem}
-.tarjaImage p.text:before{content:"";width:9px;height:9px;border-radius:var(--raio-circulo);background:#000;box-shadow:0 0 #0009;animation:promoDot 1.6s ease-out infinite}
-@keyframes promoDot{0%{box-shadow:0 0 #0000008c}70%{box-shadow:0 0 0 10px #0000}to{box-shadow:0 0 #0000}}
-@media (prefers-reduced-motion: reduce){.tarjaImage p.text:before{animation:none}}
-@media (min-width: 1080px){div.tarjaImage{width:calc(100% - 200px);left:100px;top:0}
-div.tarjaImage img{border-radius:var(--raio-md) var(--raio-md) 0 0;border-radius:0}}
-@media (min-width: 1600px){div.tarjaImage{width:calc(100% - 340px);left:170px}}
-@media (min-width: 1080px){div.tarjaImage{left:0;right:0;margin-inline:auto;width:calc(min(var(--container-max),100%) - 4.8rem);overflow:hidden}
-div.tarjaImage a{display:flex;justify-content:center}
-div.tarjaImage .tarjaMidia{display:block;flex:none;max-width:none;width:100%}}
-@media (max-width: 1079.98px){div.tarjaImage{left:0;right:0;margin-inline:auto;top:1.2rem;width:calc(min(var(--container-max),100%) - 4.8rem);border-radius:var(--raio-sm) 0 var(--raio-sm) 0;overflow:hidden;box-shadow:.25rem .3rem .8rem #0000002e}
-.countdown--promo{gap:var(--esp-2);padding-inline:.6rem}}
-.tarjaImage .tarjaMidia{aspect-ratio:1040 / 142}
-.countdown--promo,.tarjaImage p.text{white-space:nowrap}
-@media (min-width: 1080px){div.tarjaImage .tarjaMidia{aspect-ratio:2370 / 94}}
-nav#navigation.activeCountdown{--tarja-offset: calc((min(var(--container-max), 100vw) - 4.8rem) / 7.3239 + 27.375px)}
-@media (min-width: 1080px){nav#navigation.activeCountdown{--tarja-offset: calc((min(var(--container-max), 100vw) - 4.8rem) / 25.2128 + 34px)}}
 #home.hero--black .btn,#home.hero--black .z7-btnx,body:has(#home.hero--black) #navigation .menu .buttons #navButton{--btn-grad: linear-gradient(90deg, #7a170d 0%, #C8261C 40%, #F2441F 70%, #FF8A3D 100%);--btn-escuro: 200 38 28;--btn-claro: 255 106 26}
 body:has(#home.hero--black) #navigation .menu ul li a[aria-current=page],body:has(#home.hero--black) #navigation .menu ul li a[aria-current=page]:hover{color:#ff8a3d;background-color:#ff6a1a1a;border-color:#ff6a1a73}
 body:has(#home.hero--black) #navigation .logo img{filter:brightness(0) invert(1)}
-.bf-horizonte,.bf-selo{display:none}
 @media (min-width: 1080px){body:has(#home.hero--black) section#divisa .cards .borderCard.um,body:has(#home.hero--black) section#divisa .cards .borderCard.tres{transform:translateY(0)}
 body:has(#home.hero--black) section#divisa .cards .borderCard.dois{transform:translateY(-12px)}}
 @media (min-width: 1600px){body:has(#home.hero--black) section#divisa .cards .borderCard.dois{transform:translateY(-20px)}}
@@ -654,10 +621,15 @@ html.lenis,html.lenis body{height:auto}
 
 <body id="body" class="smooth-scroll-wrapper home">
 
-  <!-- Tarja promo (timer resetando a cada 24h até 31/dez — datas em
-       prazosPromo, no script do countdown no fim da página). Para desativar,
-       basta comentar este bloco: o script se desliga sozinho e o nav volta
-       ao topo automaticamente. -->
+  <!-- Tarja promo — DESLIGADA em 04/12/2026 (pedido do Gustavo: oferta fora
+       do ar até a próxima campanha; preços e checkouts seguem). O bloco fica
+       DENTRO do <template id="tarja-desligada">: conteúdo de template não é
+       renderizado, não baixa imagem nem vídeo e não existe para os scripts
+       (o contador sai sem #countdownPromo, o tarjaVideo.js sem o vídeo). A
+       classe activeCountdown saiu da nav junto (regra 17). Religar: o npm
+       run tarja faz sozinho (tira o <template> e volta a classe); à mão, as
+       duas coisas. Datas do contador em prazosPromo, no fim da página. -->
+  <template id="tarja-desligada">
   <div data-aos="fade-down" class="tarjaImage">
 
     <div class="countdown countdown--promo" id="countdownPromo">
@@ -709,6 +681,7 @@ html.lenis,html.lenis body{height:auto}
       </span>
     </a>
   </div>
+  </template>
 
   <!-- C4: a classe activeCountdown nasce NO MARKUP — campanha no ar =
        classe no HTML, como a tarja já está no HTML. O script do contador
@@ -716,7 +689,7 @@ html.lenis,html.lenis body{height:auto}
        classe, e o de ativação vira no-op. Quem desligar a campanha no HTML
        tira a tarja E esta classe. Sem isso, a classe chegava ~2,9s depois
        do primeiro paint e a nav saltava 121px (CLS medido no lote B). -->
-  <nav data-aos="fade-down" data-aos-once="true" id="navigation" class="activeCountdown">
+  <nav data-aos="fade-down" data-aos-once="true" id="navigation">
     <div class="wrapper">
 
       <a class="logo" href="#home">
@@ -1099,30 +1072,7 @@ html.lenis,html.lenis body{height:auto}
                entre as marcas sai de scripts/lib/cupom.mjs: troque pelo bloco
                "cupom" do campanha.json (npm run tarja), não à mão. -->
           <!-- cupom:inicio -->
-          <!-- cupom:fonte {"titulo":"75% OFF","subtitulo":"+ participação no desafio ==Trader Perfeito==.\nConquiste até ==60 mil em margem==.","cor":"#BEF227","info":{"rotulo":"Como funciona o desafio","titulo":"Como funciona o Desafio Trader Perfeito","texto":"Se você adquirir qualquer plano da Zero7 de **1º a 14 de dezembro**, pode participar do Desafio Trader Perfeito. A participação é opcional.\nPara concluir o desafio, você precisa passar na Avaliação em **5 dias**. Depois, tem **10 dias** para construir a margem e ser aprovado na Incubadora.\nAo concluir as duas etapas, você ganha o direito de voltar diretamente à Conta Real **até duas vezes, sem custo**, caso atinja o limite máximo de perda da conta aprovada no desafio.","nota":"Observação: Os critérios do desafio valem apenas para o prêmio. Mesmo que você não os cumpra, sua avaliação segue normalmente, com prazo ilimitado e as mesmas regras do plano.","fim":"2026-12-14T23:59:59-03:00"}} -->
-          <div class="cupom-z7" data-cupom style="--cze-d1:#DBF888;--cze-d2:#BEF227;--cze-f0:#A2CE21;--cze-f1:#BEF227;--cze-f2:#DBF888;--cze-glow:rgb(190 242 39 / 0.55);--cze-glow2:rgb(190 242 39 / 0.25);--czc-d1:#526811;--czc-d2:#42550E;--czc-f0:#85A91B;--czc-f1:#A7D522;--czc-f2:#D5F773;--czc-glow:rgb(167 213 34 / 0.45);--czc-glow2:rgb(167 213 34 / 0.18)">
-            <p class="cupom-z7__titulo"><span class="cupom-z7__mask"><span class="cupom-z7__mi">75% OFF</span></span></p>
-            <span class="cupom-z7__filete" aria-hidden="true"><span class="cupom-z7__luz"></span></span>
-            <p class="cupom-z7__sub">
-              <span class="cupom-z7__linha">+ participação no desafio <span class="cupom-z7__cola"><strong class="cupom-z7__d cupom-z7__d--1"><span class="cupom-z7__dt">Trader Perfeito</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">Trader Perfeito</span></span></strong>.</span></span>
-              <span class="cupom-z7__linha">Conquiste até <span class="cupom-z7__cola"><strong class="cupom-z7__d cupom-z7__d--2"><span class="cupom-z7__dt">60 mil em margem</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">60 mil em margem</span></span></strong>.</span></span>
-            </p>
-            <button type="button" class="cupom-z7__info" data-cupom-info data-fim="2026-12-14T23:59:59-03:00" aria-haspopup="dialog" aria-controls="cupom-info"><svg class="cupom-z7__info-ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 8.6v5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="5.9" r="1.1" fill="currentColor"/></svg><span>Como funciona o desafio</span></button>
-            <dialog class="cupom-info" id="cupom-info" aria-labelledby="cupom-info-titulo">
-              <div class="cupom-info__painel" data-lenis-prevent>
-                <form method="dialog" class="cupom-info__fechar"><button type="submit" class="cupom-info__x" aria-label="Fechar"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></form>
-                <h2 class="cupom-info__titulo" id="cupom-info-titulo">Como funciona o Desafio Trader Perfeito</h2>
-                <div class="cupom-info__texto">
-                  <p>Se você adquirir qualquer plano da Zero7 de <b>1º a 14 de dezembro</b>, pode participar do Desafio Trader Perfeito. A participação é opcional.</p>
-                  <p>Para concluir o desafio, você precisa passar na Avaliação em <b>5 dias</b>. Depois, tem <b>10 dias</b> para construir a margem e ser aprovado na Incubadora.</p>
-                  <p>Ao concluir as duas etapas, você ganha o direito de voltar diretamente à Conta Real <b>até duas vezes, sem custo</b>, caso atinja o limite máximo de perda da conta aprovada no desafio.</p>
-                </div>
-                <p class="cupom-info__nota">Observação: Os critérios do desafio valem apenas para o prêmio. Mesmo que você não os cumpra, sua avaliação segue normalmente, com prazo ilimitado e as mesmas regras do plano.</p>
-                <form method="dialog" class="cupom-info__rodape"><button type="submit" class="cupom-info__ok">Entendi</button></form>
-              </div>
-            </dialog>
-            <script>(function(c){var b=c.querySelector('[data-cupom-info]');if(b&&(window.__cupomInfoNow||Date.now())>Date.parse(b.getAttribute('data-fim'))){b.hidden=true;var d=c.querySelector('dialog');if(d)d.remove()}if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)c.setAttribute('data-anim','pendente')})(document.currentScript.parentNode)</script>
-          </div>
+
           <!-- cupom:fim -->
       </div>
 

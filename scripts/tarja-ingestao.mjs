@@ -63,7 +63,7 @@ import { fileURLToPath } from 'node:url';
 import ffmpeg from 'ffmpeg-static';
 import ffprobeStatic from 'ffprobe-static';
 import sharp from 'sharp';
-import { DURACAO, VARIANTES, cobertura, hrefDaCampanha, trocarHrefTarja } from './lib/tarja.mjs';
+import { DURACAO, VARIANTES, cobertura, hrefDaCampanha, religarTarja, trocarHrefTarja } from './lib/tarja.mjs';
 import { cupomDaCampanha, markupCupom, trocarCupom } from './lib/cupom.mjs';
 import { ARQUIVO as ARQ_CAMPANHA, gerarCampanhaAtual, serializar, validarPublico } from './lib/campanha.mjs';
 
@@ -226,6 +226,9 @@ conferirHead();
 passo(3, 'index.html');
 const arqHtml = path.join(RAIZ, 'index.html');
 let html = fs.readFileSync(arqHtml, 'utf8');
+// fora de campanha a tarja fica num <template> e a nav sem activeCountdown:
+// a campanha nova religa as duas coisas (regra 17)
+{ const r = religarTarja(html); html = r.html; if (r.religou) linha('tarja estava DESLIGADA (<template id="tarja-desligada">): religada, e a nav voltou a ter activeCountdown'); }
 const ini = html.indexOf('<span class="tarjaMidia">');
 const fimBloco = html.indexOf('</video>', ini);
 if (ini < 0 || fimBloco < 0) aborta('não achei o bloco <span class="tarjaMidia"> … </video> no index.html');

@@ -2521,6 +2521,11 @@ justamente o que a NCS não foi desenhada para fazer.
     tarja E a classe. O `--tarja-offset` tem fallback CSS pela razão das
     artes (tarjaImage.css; desde a tarja em vídeo, a razão do VÍDEO, que
     é a do pôster) — trocou a arte, refaça a conta.
+    **Entre campanhas** (desde 04/12/2026): a tarja fica num
+    `<template id="tarja-desligada">` (não comentada — o bloco tem comentários
+    dentro) e a nav SEM activeCountdown; o cupom fica vazio e o
+    campanha-atual.json diz "nenhuma campanha ativa". O npm run tarja religa
+    sozinho (religarTarja). Passo a passo no README, "Tirar a oferta do ar".
 
 18. **O bundle CSS assíncrono usa `media="print"` + troca no onload**,
     nunca `rel="preload" as="style"`: o preload entra no grafo do Lantern

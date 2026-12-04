@@ -1,64 +1,8 @@
 {
   "schema": 1,
-  "gerado_em": "2026-12-03T09:26:02-03:00",
-  "ativa": true,
-  "estado": "campanha ativa",
-  "campanha": {
-    "slug": "trader-perfeito",
-    "nome": "Desafio Trader Perfeito",
-    "inicio": "2026-12-01T09:00:00-03:00",
-    "fim": "2026-12-31T23:59:59-03:00",
-    "fuso": "America/Sao_Paulo",
-    "desconto_anunciado": "75% OFF",
-    "tarja": {
-      "textos": [
-        "DESAFIO TRADER PERFEITO",
-        "GARANTA O SEU PLANO COM 75% DE DESCONTO E COMECE A PARTICIPAR."
-      ]
-    },
-    "cupom": {
-      "titulo": "75% OFF",
-      "subtitulo": "+ participação no desafio Trader Perfeito. Conquiste até 60 mil em margem.",
-      "codigo": null
-    },
-    "precos": {
-      "url": "/home/script/planos.json",
-      "modo": "60dias",
-      "planos": [
-        "trainee",
-        "junior",
-        "pleno",
-        "senior",
-        "expert",
-        "master",
-        "bit_trainee",
-        "bit_junior"
-      ],
-      "campo_de": "oldPrice",
-      "campo_por": "avista"
-    },
-    "condicoes": [
-      {
-        "id": "desconto-75-off",
-        "inicio": "2026-12-01T09:00:00-03:00",
-        "fim": "2026-12-31T23:59:59-03:00",
-        "texto": [
-          "75% OFF",
-          "GARANTA O SEU PLANO COM 75% DE DESCONTO E COMECE A PARTICIPAR."
-        ]
-      },
-      {
-        "id": "desafio-trader-perfeito",
-        "inicio": "2026-12-01T00:00:00-03:00",
-        "fim": "2026-12-14T23:59:59-03:00",
-        "texto": [
-          "Se você adquirir qualquer plano da Zero7 de 1º a 14 de dezembro, pode participar do Desafio Trader Perfeito. A participação é opcional.",
-          "Para concluir o desafio, você precisa passar na Avaliação em 5 dias. Depois, tem 10 dias para construir a margem e ser aprovado na Incubadora.",
-          "Ao concluir as duas etapas, você ganha o direito de voltar diretamente à Conta Real até duas vezes, sem custo, caso atinja o limite máximo de perda da conta aprovada no desafio."
-        ],
-        "observacao": "Observação: Os critérios do desafio valem apenas para o prêmio. Mesmo que você não os cumpra, sua avaliação segue normalmente, com prazo ilimitado e as mesmas regras do plano."
-      }
-    ]
-  },
-  "integridade": "sha256:00874514c3a141dec31640ab9a3bc9736d841bfa76f571e70867a33b6fdc173c"
+  "gerado_em": "2026-12-04T09:05:53-03:00",
+  "ativa": false,
+  "estado": "nenhuma campanha ativa",
+  "campanha": null,
+  "integridade": "sha256:df5cd1c7aa903324d2e32e94129f0579e3c6b854fae3d28ad20b2bac2661db2a"
 }

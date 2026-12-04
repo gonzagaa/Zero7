@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HREF_PADRAO, hrefDaCampanha, trocarHrefTarja } from './lib/tarja.mjs';
+import { HREF_PADRAO, hrefDaCampanha, religarTarja, trocarHrefTarja } from './lib/tarja.mjs';
 import { CUPOM_APROVADO, FUNDO_CLARO, contraste, cupomDaCampanha, fonteDoBloco, markupCupom, textoDoInfo, trocarCupom } from './lib/cupom.mjs';
 import { arquivoInativo, conferirCampanhaAtual, gerarCampanhaAtual, serializar, textoDoSite, validarPublico, valorBRL } from './lib/campanha.mjs';
 
@@ -82,6 +82,21 @@ caso('href com aspas, espaço ou < > é recusado', () => {
 caso('sem o bloco da tarja, lança em vez de mexer em outro <a>', () => {
   assert.throws(() => trocarHrefTarja('<html><a href="#plan">x</a></html>', '#faq'));
 });
+caso('tarja desligada (<template>) religa: tira o template, volta activeCountdown na nav; ligada, não mexe', () => {
+  if (lido.includes('<template id="tarja-desligada">')) {
+    const r = religarTarja(lido);
+    assert.equal(r.religou, true);
+    // o ELEMENTO saiu (o nome segue citado, em prosa, no comentário neutro)
+    assert.ok(!/<template id="tarja-desligada">\r?\n/.test(r.html) && !/<\/template>/.test(r.html));
+    assert.match(r.html, /<nav [^>]*id="navigation" class="activeCountdown">/);
+    assert.match(r.html, /<div data-aos="fade-down" class="tarjaImage">/);
+    assert.ok(!r.html.includes('DESLIGADA em'), 'o comentário de "DESLIGADA" vira o neutro');
+    assert.equal(religarTarja(r.html).religou, false, 'ligada: nada muda');
+  } else {
+    assert.equal(religarTarja(lido).religou, false);
+    assert.equal(religarTarja(lido).html, lido);
+  }
+});
 console.log('\ncupom do campanha.json');
 const cup = (c) => cupomDaCampanha({ slug: 'x', cupom: c });
 caso('sem "cupom": null (nada muda), e o index.html não é tocado', () => {
@@ -89,9 +104,14 @@ caso('sem "cupom": null (nada muda), e o index.html não é tocado', () => {
   assert.equal(cupomDaCampanha({ slug: 'x', cupom: null }), null);
   assert.equal(cupomDaCampanha(null), null);
 });
-caso('o bloco do index.html é EXATAMENTE o gerado da fonte registrada nele', () => {
+caso('o bloco do index.html é EXATAMENTE o gerado da fonte registrada nele (ou vazio, fora de campanha)', () => {
   const fonte = fonteDoBloco(lido);
-  assert.ok(fonte, 'sem <!-- cupom:fonte {…} --> no bloco: gere pelo npm run tarja, não à mão');
+  if (!fonte) {
+    // fora de campanha o bloco fica vazio — e vazio é EXATAMENTE o que trocarCupom(html, '') gera
+    assert.ok(!/cupom-z7/.test(lido.slice(lido.indexOf('<!-- cupom:inicio -->'), lido.indexOf('<!-- cupom:fim -->'))), 'cupom sem <!-- cupom:fonte {…} -->: gere pelo npm run tarja, não à mão');
+    assert.equal(trocarCupom(lido, '').mudou, false);
+    return;
+  }
   const c = cupomDaCampanha({ cupom: fonte });
   assert.ok(c && !c.erro, c && c.erro);
   const r = trocarCupom(lido, markupCupom(c));
@@ -214,7 +234,8 @@ caso('troca só entre as marcas; sem as marcas, lança', () => {
   const [a, b] = [lido.indexOf('<!-- cupom:inicio -->'), r.html.indexOf('<!-- cupom:inicio -->')];
   assert.equal(r.html.slice(0, b), lido.slice(0, a), 'nada antes das marcas muda');
   assert.equal(r.html.slice(r.html.indexOf('<!-- cupom:fim -->')), lido.slice(lido.indexOf('<!-- cupom:fim -->')), 'nada depois das marcas muda');
-  const volta = trocarCupom(r.html, markupCupom(cupomDaCampanha({ cupom: fonteDoBloco(lido) })));
+  const fonteLida = fonteDoBloco(lido);
+  const volta = trocarCupom(r.html, fonteLida ? markupCupom(cupomDaCampanha({ cupom: fonteLida })) : '');
   assert.equal(volta.html, lido, 'volta byte a byte');
   assert.throws(() => trocarCupom('<html></html>', novo));
   assert.throws(() => trocarCupom('<!-- cupom:inicio --><!-- cupom:fim --><!-- cupom:inicio --><!-- cupom:fim -->', novo));
@@ -224,11 +245,14 @@ console.log('\ncampanha-atual.json (regra 30)');
 {
   const planos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'script', 'planos.json'), 'utf8'));
   const slugNoSite = (lido.match(/data-desk-webm="[^"]*tarja-([a-z0-9-]+)-desk\.webm"/) || [])[1];
-  const fonte = fonteDoBloco(lido);
   // o modo ativo do planos.json e um percentual que ele pratica de fato
   const modo = planos.config.modes.find((m) => m.active).id;
   const ids = Object.keys(planos[modo]);
   const pct = Math.round((1 - valorBRL(planos[modo][ids[0]].avista) / valorBRL(planos[modo][ids[0]].oldPrice)) * 100);
+  // site de exemplo: o index.html real com um cupom de campanha (com "info")
+  // injetado — os casos não dependem de haver campanha no ar
+  const htmlCamp = trocarCupom(lido, markupCupom(cupomDaCampanha({ cupom: { titulo: `${pct}% OFF`, subtitulo: 'teste com ==destaque==', info: INFO } }))).html;
+  const fonte = fonteDoBloco(htmlCamp);
   const AGORA = Date.parse('2026-12-05T12:00:00-03:00');
   const PUB = {
     inicio: '2026-12-01T00:00:00-03:00', fim: '2026-12-31T23:59:59-03:00',
@@ -242,17 +266,17 @@ console.log('\ncampanha-atual.json (regra 30)');
   };
   const CAMP = { slug: slugNoSite, nome: 'Teste', publico: PUB };
   caso('gera: schema 1, gerado_em, sem preço, aponta o planos.json e os campos a comparar', () => {
-    const o = gerarCampanhaAtual(CAMP, lido, planos, AGORA);
+    const o = gerarCampanhaAtual(CAMP, htmlCamp, planos, AGORA);
     assert.equal(o.schema, 1);
     assert.equal(o.gerado_em, '2026-12-05T12:00:00-03:00');
     assert.equal(o.ativa, true);
     assert.deepEqual(o.campanha.precos, { url: '/home/script/planos.json', modo, planos: PUB.desconto.planos, campo_de: 'oldPrice', campo_por: 'avista' });
     assert.ok(!/R\$/.test(JSON.stringify(o)), 'nenhum preço no arquivo');
-    assert.deepEqual(conferirCampanhaAtual(serializar(o), lido, planos, AGORA), []);
+    assert.deepEqual(conferirCampanhaAtual(serializar(o), htmlCamp, planos, AGORA), []);
   });
   caso('condição com texto_de "cupom.info" leva o texto e a nota do popup, literais', () => {
     if (!fonte || !fonte.info) return;
-    const o = gerarCampanhaAtual(CAMP, lido, planos, AGORA);
+    const o = gerarCampanhaAtual(CAMP, htmlCamp, planos, AGORA);
     const c = o.campanha.condicoes.find((x) => x.id === 'info');
     const info = cupomDaCampanha({ cupom: fonte }).info;
     assert.equal(c.texto.join(' '), textoDoInfo(info));
@@ -260,27 +284,27 @@ console.log('\ncampanha-atual.json (regra 30)');
   });
   caso('validade: condição vencida sai na geração e reprova na conferência; campanha vencida = "nenhuma campanha ativa"', () => {
     const depois14 = Date.parse('2026-12-15T00:00:00-03:00');
-    const o = gerarCampanhaAtual(CAMP, lido, planos, AGORA);
+    const o = gerarCampanhaAtual(CAMP, htmlCamp, planos, AGORA);
     if (fonte && fonte.info) {
-      assert.match(conferirCampanhaAtual(serializar(o), lido, planos, depois14).join(' '), /condição "info" venceu/);
-      assert.ok(!gerarCampanhaAtual(CAMP, lido, planos, depois14).campanha.condicoes.some((x) => x.id === 'info'));
+      assert.match(conferirCampanhaAtual(serializar(o), htmlCamp, planos, depois14).join(' '), /condição "info" venceu/);
+      assert.ok(!gerarCampanhaAtual(CAMP, htmlCamp, planos, depois14).campanha.condicoes.some((x) => x.id === 'info'));
     }
-    const fora = gerarCampanhaAtual(CAMP, lido, planos, Date.parse('2027-01-02T00:00:00-03:00'));
+    const fora = gerarCampanhaAtual(CAMP, htmlCamp, planos, Date.parse('2027-01-02T00:00:00-03:00'));
     assert.deepEqual([fora.ativa, fora.estado, fora.campanha], [false, 'nenhuma campanha ativa', null]);
-    assert.match(conferirCampanhaAtual(serializar(o), lido, planos, Date.parse('2027-01-02T00:00:00-03:00')).join(' '), /campanha ".*" venceu/);
+    assert.match(conferirCampanhaAtual(serializar(o), htmlCamp, planos, Date.parse('2027-01-02T00:00:00-03:00')).join(' '), /campanha ".*" venceu/);
   });
   caso('"nenhuma campanha ativa" confere; editado à mão, reprova', () => {
-    assert.deepEqual(conferirCampanhaAtual(serializar(arquivoInativo(AGORA)), lido, planos, AGORA), []);
-    const mexido = serializar(gerarCampanhaAtual(CAMP, lido, planos, AGORA)).replace('"nome": "Teste"', '"nome": "Outro"');
-    assert.match(conferirCampanhaAtual(mexido, lido, planos, AGORA).join(' '), /editado à mão/);
-    assert.match(conferirCampanhaAtual(null, lido, planos, AGORA).join(' '), /falta o campanha-atual\.json/);
+    assert.deepEqual(conferirCampanhaAtual(serializar(arquivoInativo(AGORA)), htmlCamp, planos, AGORA), []);
+    const mexido = serializar(gerarCampanhaAtual(CAMP, htmlCamp, planos, AGORA)).replace('"nome": "Teste"', '"nome": "Outro"');
+    assert.match(conferirCampanhaAtual(mexido, htmlCamp, planos, AGORA).join(' '), /editado à mão/);
+    assert.match(conferirCampanhaAtual(null, htmlCamp, planos, AGORA).join(' '), /falta o campanha-atual\.json/);
   });
   caso('desatualizado: tarja de outra campanha no site, ou texto que não está no site', () => {
-    const s = serializar(gerarCampanhaAtual(CAMP, lido, planos, AGORA));
-    const outra = lido.replace(/tarja-[a-z0-9-]+-desk\.webm/, 'tarja-outra-desk.webm');
+    const s = serializar(gerarCampanhaAtual(CAMP, htmlCamp, planos, AGORA));
+    const outra = htmlCamp.replace(/tarja-[a-z0-9-]+-desk\.webm/, 'tarja-outra-desk.webm');
     assert.match(conferirCampanhaAtual(s, outra, planos, AGORA).join(' '), /desatualizado/);
-    const o2 = gerarCampanhaAtual({ ...CAMP, publico: { ...PUB, condicoes: [{ id: 'x', inicio: PUB.inicio, fim: PUB.fim, texto: ['texto que não existe no site'] }] } }, lido, planos, AGORA);
-    assert.match(conferirCampanhaAtual(serializar(o2), lido, planos, AGORA).join(' '), /não está no site/);
+    const o2 = gerarCampanhaAtual({ ...CAMP, publico: { ...PUB, condicoes: [{ id: 'x', inicio: PUB.inicio, fim: PUB.fim, texto: ['texto que não existe no site'] }] } }, htmlCamp, planos, AGORA);
+    assert.match(conferirCampanhaAtual(serializar(o2), htmlCamp, planos, AGORA).join(' '), /não está no site/);
   });
   caso('validação: datas sem hora/fuso, id repetido, modo inativo e desconto que não bate com o planos.json', () => {
     const e = (pub) => validarPublico({ publico: { ...PUB, ...pub } }, planos).erro || '';
@@ -292,10 +316,10 @@ console.log('\ncampanha-atual.json (regra 30)');
     assert.match(e({ desconto_anunciado: `${pct + 7}% OFF` }), /anunciado/);
     assert.match(validarPublico({ slug: 'x' }, planos).erro, /falta o bloco "publico"/);
   });
-  caso('cupom.codigo: null sem código; o código quando a campanha tem um; formato inválido recusa', () => {
-    const o = gerarCampanhaAtual(CAMP, lido, planos, AGORA);
+  caso('cupom.codigo: null sem código; o código quando a campanha tem um; formato inváhtmlCamp recusa', () => {
+    const o = gerarCampanhaAtual(CAMP, htmlCamp, planos, AGORA);
     if (o.campanha.cupom) assert.equal(o.campanha.cupom.codigo, null);
-    const c2 = gerarCampanhaAtual({ ...CAMP, publico: { ...PUB, cupom_codigo: 'NATAL75' } }, lido, planos, AGORA);
+    const c2 = gerarCampanhaAtual({ ...CAMP, publico: { ...PUB, cupom_codigo: 'NATAL75' } }, htmlCamp, planos, AGORA);
     if (c2.campanha.cupom) assert.equal(c2.campanha.cupom.codigo, 'NATAL75');
     assert.match(validarPublico({ publico: { ...PUB, cupom_codigo: 'com espaço' } }, planos).erro, /cupom_codigo/);
   });

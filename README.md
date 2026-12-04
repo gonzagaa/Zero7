@@ -164,6 +164,31 @@ No ar: `Cache-Control: public, max-age=300` e CORS de leitura
 Só entra o que já está no site: nada de MARGEM, limiteAlta, regra interna ou
 contato privado.
 
+## Tirar a oferta do ar (entre campanhas)
+
+Preços, checkouts e o `planos.json` ficam como estão. Sai só a comunicação
+da oferta (feito assim em 04/12/2026):
+
+1. **Tarja e contador:** o bloco `.tarjaImage` vai para dentro de
+   `<template id="tarja-desligada">` no `index.html`, e a nav perde a classe
+   `activeCountdown` (regra 17: as duas coisas juntas). Conteúdo de template
+   não é renderizado, não baixa imagem nem vídeo e não existe para os scripts:
+   o contador sai sem `#countdownPromo`, o `tarjaVideo.js` sem o vídeo e a
+   Central de Ajuda soma zero de tarja. Não dá para COMENTAR o bloco: ele tem
+   comentários dentro, e o primeiro `-->` fecharia o comentário de fora.
+2. **Cupom do `#plan`** (com o botão e o popup "info"): fica vazio entre
+   `<!-- cupom:inicio -->` e `<!-- cupom:fim -->` (`trocarCupom(html, '')`
+   de `scripts/lib/cupom.mjs`; não à mão).
+3. **`campanha-atual.json`:** `npm run campanha -- --encerrar` ("nenhuma
+   campanha ativa").
+4. `npm run build:critico` (a primeira dobra muda sem a tarja) e
+   `npm run check`.
+
+**Religar:** o `npm run tarja -- <pasta>` da campanha nova faz sozinho — tira
+o `<template>`, volta a classe da nav (`religarTarja` em
+`scripts/lib/tarja.mjs`), injeta o cupom do `campanha.json` e gera o
+`campanha-atual.json`.
+
 ## Publicação: o que vai para o ar
 
 **Leia antes de publicar.** Desde 06/10/2026 (regra 25 do AUDITORIA) o
