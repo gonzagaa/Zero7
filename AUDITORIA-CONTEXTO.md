@@ -2682,7 +2682,8 @@ justamente o que a NCS não foi desenhada para fazer.
     como o __veuNow (regra 29). Na carga só entra o listener; abrir não faz
     requisição. O campanha.json aceita `"cupom": { titulo, subtitulo,
     cor }` (**negrito**, ==destaque== no máx. 2, \n quebra a linha; cor
-    #RRGGBB com o tema claro escurecido até 5,5:1 sobre o fundo medido) e
+    #RRGGBB com o tema claro escurecido e — desde dez/2026 — o escuro clareado
+    até 5,5:1 sobre o fundo medido; a cor crua vai em --cz-cor) e
     o npm run tarja injeta; sem o bloco, nada muda. Animação só
     transform/opacity (o brilho dos destaques é uma janela que anda com o
     texto andando ao contrário, não background-position), entrada uma vez,
@@ -2809,7 +2810,9 @@ justamente o que a NCS não foi desenhada para fazer.
     campo `integridade` (sha256) denuncia e o npm run check reprova. O check
     também reprova se ele não bater com o site (tarja do index.html, cupom,
     textos literais das condições, planos.json) e se a campanha ou ALGUMA
-    condição já venceu — a partir daí todo commit trava até regenerar (a
+    condição já venceu (só quando têm data; schema 2, dez/2026: campanha com
+    "prazo": { "informar_ao_cliente": false } não leva data NENHUMA e traz a
+    instrução "Não informe ao cliente o prazo da oferta.") — a partir daí todo commit trava até regenerar (a
     condição vencida sai do arquivo). Regras do conteúdo: preço NÃO entra
     (aponta o planos.json, o modo, os ids e os campos de/por); o desconto
     anunciado é o texto do site e tem que ser o praticado; toda data com

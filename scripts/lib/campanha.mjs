@@ -30,7 +30,9 @@
 import crypto from 'node:crypto';
 import { cupomDaCampanha, fonteDoBloco, lerMarcacao, RE_DATA_FIM } from './cupom.mjs';
 
-export const SCHEMA = 1;
+export const SCHEMA = 2;
+// campanha que não comunica prazo ("prazo": { "informar_ao_cliente": false })
+export const INSTRUCAO_SEM_PRAZO = 'Não informe ao cliente o prazo da oferta.';
 export const ARQUIVO = 'campanha-atual.json';
 export const URL_PRECOS = '/home/script/planos.json';
 export const FUSO = 'America/Sao_Paulo';
@@ -53,10 +55,15 @@ export function validarPublico(campanha, planos) {
   const p = campanha && campanha.publico;
   if (p === undefined || p === null) return { erro: 'falta o bloco "publico" no campanha.json', dica: 'o /home/campanha-atual.json sai dele — ver README, "campanha-atual.json"' };
   if (typeof p !== 'object' || Array.isArray(p)) return { erro: '"publico" tem que ser um objeto' };
-  const extras = Object.keys(p).filter((k) => !['inicio', 'fim', 'desconto_anunciado', 'tarja', 'desconto', 'condicoes', 'cupom_codigo'].includes(k));
+  const extras = Object.keys(p).filter((k) => !['inicio', 'fim', 'desconto_anunciado', 'tarja', 'desconto', 'condicoes', 'cupom_codigo', 'prazo'].includes(k));
   if (extras.length) return { erro: `"publico" com campo desconhecido: ${extras.join(', ')}` };
-  for (const k of ['inicio', 'fim']) if (!dataOk(p[k])) return { erro: `"publico.${k}" tem que ter data, hora e fuso (veio ${JSON.stringify(p[k])})`, dica: 'ex.: "2026-12-31T23:59:59-03:00"' };
-  if (Date.parse(p.inicio) >= Date.parse(p.fim)) return { erro: '"publico.inicio" tem que vir antes do "fim"' };
+  const p_ = p.prazo;
+  if (p_ !== undefined && (typeof p_ !== 'object' || p_ === null || Array.isArray(p_) || typeof p_.informar_ao_cliente !== 'boolean' || Object.keys(p_).some((k) => k !== 'informar_ao_cliente'))) return { erro: '"publico.prazo" é { "informar_ao_cliente": true | false }' };
+  const semPrazo = p_ && p_.informar_ao_cliente === false;
+  // sem prazo comunicado, nenhuma data entra (nem da campanha nem das condições): nada vaza para o robô
+  if (semPrazo && (p.inicio !== undefined || p.fim !== undefined || (Array.isArray(p.condicoes) && p.condicoes.some((c) => c && (c.inicio !== undefined || c.fim !== undefined))))) return { erro: 'com "prazo": { "informar_ao_cliente": false } não entra data nenhuma (tire "inicio"/"fim" da campanha e das condições)' };
+  for (const k of ['inicio', 'fim']) if (p[k] !== undefined && !dataOk(p[k])) return { erro: `"publico.${k}" tem que ter data, hora e fuso (veio ${JSON.stringify(p[k])})`, dica: 'ex.: "2026-12-31T23:59:59-03:00"' };
+  if (p.inicio !== undefined && p.fim !== undefined && Date.parse(p.inicio) >= Date.parse(p.fim)) return { erro: '"publico.inicio" tem que vir antes do "fim"' };
   if (!texto(p.desconto_anunciado) || Number.isNaN(percentualAnunciado(p.desconto_anunciado))) return { erro: '"publico.desconto_anunciado" é o texto do site com o percentual (ex.: "75% OFF")' };
   if (p.cupom_codigo !== undefined && p.cupom_codigo !== null && !(texto(p.cupom_codigo) && /^[A-Za-z0-9_-]+$/.test(p.cupom_codigo))) return { erro: '"publico.cupom_codigo" é o código do cupom (letras, números, _ e -) ou null' };
   if (!Array.isArray(p.tarja) || !p.tarja.length || !p.tarja.every(texto)) return { erro: '"publico.tarja" é a lista dos textos da arte da tarja' };
@@ -86,8 +93,8 @@ export function validarPublico(campanha, planos) {
     if (!RE_ID.test(c.id || '')) return { erro: `condição com id inválido: ${JSON.stringify(c.id)} (minúsculas, números e hífen)` };
     if (ids.has(c.id)) return { erro: `condição "${c.id}" repetida` };
     ids.add(c.id);
-    for (const k of ['inicio', 'fim']) if (!dataOk(c[k])) return { erro: `condição "${c.id}": "${k}" tem que ter data, hora e fuso (veio ${JSON.stringify(c[k])})`, dica: 'ex.: "2026-12-14T23:59:59-03:00"' };
-    if (Date.parse(c.inicio) >= Date.parse(c.fim)) return { erro: `condição "${c.id}": "inicio" tem que vir antes do "fim"` };
+    for (const k of ['inicio', 'fim']) if (c[k] !== undefined && !dataOk(c[k])) return { erro: `condição "${c.id}": "${k}" tem que ter data, hora e fuso (veio ${JSON.stringify(c[k])})`, dica: 'ex.: "2026-12-14T23:59:59-03:00"' };
+    if (c.inicio !== undefined && c.fim !== undefined && Date.parse(c.inicio) >= Date.parse(c.fim)) return { erro: `condição "${c.id}": "inicio" tem que vir antes do "fim"` };
     if (c.texto_de !== undefined) {
       if (c.texto_de !== 'cupom.info') return { erro: `condição "${c.id}": "texto_de" só aceita "cupom.info"` };
       if (c.texto !== undefined) return { erro: `condição "${c.id}": use "texto" OU "texto_de", não os dois` };
@@ -126,15 +133,15 @@ export function gerarCampanhaAtual(campanha, html, planos, agora = Date.now()) {
   const v = validarPublico(campanha, planos);
   if (v.erro) throw new Error(v.erro + (v.dica ? ` — ${v.dica}` : ''));
   const p = campanha.publico;
-  if (Date.parse(p.fim) <= agora) return arquivoInativo(agora);
+  if (p.fim !== undefined && Date.parse(p.fim) <= agora) return arquivoInativo(agora);
   const slugNoSite = slugDaTarja(html);
   if (slugNoSite !== campanha.slug) throw new Error(`a tarja no index.html é "${slugNoSite}", não "${campanha.slug}": gere a partir da campanha que está no site`);
   const fonte = fonteDoBloco(html);
   const cupom = fonte ? cupomDaCampanha({ cupom: fonte }) : null;
   const condicoes = [];
   for (const c of p.condicoes) {
-    if (Date.parse(c.fim) <= agora) continue; // condição vencida não é publicada
-    const o = { id: c.id, inicio: c.inicio, fim: c.fim };
+    if (c.fim !== undefined && Date.parse(c.fim) <= agora) continue; // condição vencida não é publicada
+    const o = { id: c.id, ...(c.inicio !== undefined ? { inicio: c.inicio } : {}), ...(c.fim !== undefined ? { fim: c.fim } : {}) };
     if (c.texto_de === 'cupom.info') {
       if (!cupom || !cupom.info) throw new Error(`condição "${c.id}": "texto_de": "cupom.info", mas o cupom no index.html não tem "info"`);
       o.texto = cupom.info.paragrafos.map((l) => l.map((x) => x.texto).join(''));
@@ -150,8 +157,9 @@ export function gerarCampanhaAtual(campanha, html, planos, agora = Date.now()) {
     campanha: {
       slug: campanha.slug,
       nome: campanha.nome || campanha.slug,
-      inicio: p.inicio,
-      fim: p.fim,
+      ...(p.inicio !== undefined ? { inicio: p.inicio } : {}),
+      ...(p.fim !== undefined ? { fim: p.fim } : {}),
+      prazo: p.prazo && p.prazo.informar_ao_cliente === false ? { informar_ao_cliente: false, instrucao: INSTRUCAO_SEM_PRAZO } : { informar_ao_cliente: true },
       fuso: FUSO,
       desconto_anunciado: p.desconto_anunciado,
       tarja: { textos: p.tarja.slice() },
@@ -181,8 +189,8 @@ export function conferirCampanhaAtual(arquivoTexto, html, planos, agora = Date.n
     return p;
   }
   const c = a.campanha || {};
-  if (Date.parse(c.fim) <= agora) p.push(`a campanha "${c.slug}" venceu em ${c.fim} — rode npm run campanha -- --encerrar (ou a campanha nova)`);
-  for (const k of c.condicoes || []) if (Date.parse(k.fim) <= agora) p.push(`a condição "${k.id}" venceu em ${k.fim} — regenere com npm run campanha -- <pasta> (ela sai do arquivo)`);
+  if (c.fim !== undefined && Date.parse(c.fim) <= agora) p.push(`a campanha "${c.slug}" venceu em ${c.fim} — rode npm run campanha -- --encerrar (ou a campanha nova)`);
+  for (const k of c.condicoes || []) if (k.fim !== undefined && Date.parse(k.fim) <= agora) p.push(`a condição "${k.id}" venceu em ${k.fim} — regenere com npm run campanha -- <pasta> (ela sai do arquivo)`);
   // bate com o site?
   const slug = slugDaTarja(html);
   if (slug !== c.slug) p.push(`${ARQUIVO} é da campanha "${c.slug}", mas a tarja no index.html é "${slug}" — desatualizado`);
@@ -197,7 +205,7 @@ export function conferirCampanhaAtual(arquivoTexto, html, planos, agora = Date.n
   }
   if (!site.includes(c.desconto_anunciado) && !(c.tarja && c.tarja.textos.some((t) => t.toUpperCase().includes(String(c.desconto_anunciado).toUpperCase())))) p.push(`o desconto anunciado "${c.desconto_anunciado}" não está no site`);
   // bate com o planos.json?
-  const v = validarPublico({ publico: { inicio: c.inicio, fim: c.fim, desconto_anunciado: c.desconto_anunciado, tarja: (c.tarja && c.tarja.textos) || [], desconto: { modo: c.precos && c.precos.modo, planos: c.precos && c.precos.planos, de: c.precos && c.precos.campo_de, por: c.precos && c.precos.campo_por }, condicoes: (c.condicoes || []).map((k) => ({ id: k.id, inicio: k.inicio, fim: k.fim, texto: k.texto })) } }, planos);
+  const v = validarPublico({ publico: { ...(c.inicio !== undefined ? { inicio: c.inicio } : {}), ...(c.fim !== undefined ? { fim: c.fim } : {}), ...(c.prazo && c.prazo.informar_ao_cliente === false ? { prazo: { informar_ao_cliente: false } } : {}), desconto_anunciado: c.desconto_anunciado, tarja: (c.tarja && c.tarja.textos) || [], desconto: { modo: c.precos && c.precos.modo, planos: c.precos && c.precos.planos, de: c.precos && c.precos.campo_de, por: c.precos && c.precos.campo_por }, condicoes: (c.condicoes || []).map((k) => ({ id: k.id, inicio: k.inicio, fim: k.fim, texto: k.texto })) } }, planos);
   if (v.erro) p.push(`${ARQUIVO} × planos.json: ${v.erro}`);
   return p;
 }

@@ -94,7 +94,7 @@ A Política de Privacidade (`politica-de-privacidade/`, servida em `/home/politi
 ## Como trocar a tarja em vídeo
 
 1. Crie a pasta da campanha: `desktop.mp4` (3160×126), `mobile.mp4` (2080×284), 15 s, sem áudio, e `campanha.json` com `{ "slug": "nome-novo", "fim": "AAAA-MM-DD" }` (slug nunca repetido; `fim` opcional). Para trocar também o cupom da seção de planos, acrescente `"cupom": { "titulo": "…", "subtitulo": "==Destaque== e **negrito**\nsegunda linha", "cor": "#RRGGBB" }` (`cor` opcional; no máximo 2 destaques). Dentro de `cupom`, `"info": { "rotulo", "titulo", "texto", "nota", "fim" }` (opcional) põe um botão abaixo do cupom que abre um popup explicando a campanha; `texto` aceita `**negrito**` e `
-` (parágrafo), `nota` é texto puro e opcional, e `fim` (data, hora e fuso, ex. `2026-12-14T23:59:59-03:00`) faz botão e popup sumirem sozinhos. Sem o bloco, o cupom fica como está. O bloco `publico` (obrigatório) traz os termos da campanha e gera o `/home/campanha-atual.json` — ver "campanha-atual.json" abaixo.
+` (parágrafo), `nota` é texto puro e opcional, e `fim` (opcional; data, hora e fuso, ex. `2026-12-14T23:59:59-03:00`) faz botão e popup sumirem sozinhos — sem ele, nenhuma data vai para o HTML e o botão sai por commit. Sem o bloco, o cupom fica como está. O bloco `publico` (obrigatório) traz os termos da campanha e gera o `/home/campanha-atual.json` — ver "campanha-atual.json" abaixo.
 2. `npm run tarja -- <pasta>` (com `--contador` para aplicar os prazos do `fim`): valida, encoda, troca o `index.html`, roda build, check e a prova, e deixa tudo no stage. Se algo falhar, ele aborta e explica. `--regua-troca N` (1 < N ≤ 2) amplia só nessa rodada a régua de 1% da troca pôster → vídeo; use apenas nos casos da regra 26 do AUDITORIA.
 3. Commit e push.
 4. TurboCloud: sincronize e faça o purge; depois `node scripts/producao.mjs https://zero7.com.br/home/`.
@@ -141,17 +141,20 @@ regenerar, e a condição vencida sai do arquivo.
 - `desconto_anunciado`: o texto do site. A geração aborta se ele não for o
   desconto praticado no `planos.json` (`de` × `por`) em todos os `planos`.
 - `tarja`: os textos da arte da tarja (estão no vídeo, não no HTML).
+- `prazo` (opcional): `{ "informar_ao_cliente": false }` para campanha que não comunica prazo — com ele, `inicio`/`fim` (da campanha e das condições) são recusados. Sem prazo, o arquivo não vence: sai por `--encerrar`, por commit.
 - `condicoes[].texto`: textos **literais** do site; `texto_de: "cupom.info"`
   puxa o texto e a nota do popup do cupom. `id` fixo, em minúsculas e hífen.
 
-**O arquivo gerado** (schema 1):
+**O arquivo gerado** (schema 2, dez/2026 — o 1 tinha `inicio`/`fim` obrigatórios e não tinha `prazo`):
 
 | campo | o quê |
 |---|---|
-| `schema` | versão do formato (1) |
+| `schema` | versão do formato (2) |
 | `gerado_em` | data e hora da geração, com fuso |
 | `ativa` / `estado` | `true` / `"campanha ativa"`, ou `false` / `"nenhuma campanha ativa"` (e `campanha: null`) |
-| `campanha.slug`, `nome`, `inicio`, `fim`, `fuso` | a campanha; `fuso` = `America/Sao_Paulo` |
+| `campanha.slug`, `nome`, `fuso` | a campanha; `fuso` = `America/Sao_Paulo` |
+| `campanha.inicio`, `campanha.fim` | **opcionais**: só existem se a campanha comunica prazo |
+| `campanha.prazo` | `{ "informar_ao_cliente": true }`, ou `{ "informar_ao_cliente": false, "instrucao": "Não informe ao cliente o prazo da oferta." }` quando a campanha não comunica prazo (vem de `publico.prazo`; aí NENHUMA data entra no arquivo, nem nas condições) |
 | `campanha.desconto_anunciado` | o texto do site (`"75% OFF"`) |
 | `campanha.tarja.textos`, `campanha.cupom.titulo`/`subtitulo` | os textos da tarja e do cupom |
 | `campanha.cupom.codigo` | o código do cupom, ou `null` quando não há (o desconto já está no preço do `planos.json`); vem de `publico.cupom_codigo` |

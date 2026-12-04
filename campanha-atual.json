@@ -1,8 +1,8 @@
 {
-  "schema": 1,
-  "gerado_em": "2026-12-04T09:05:53-03:00",
+  "schema": 2,
+  "gerado_em": "2026-12-04T11:25:47-03:00",
   "ativa": false,
   "estado": "nenhuma campanha ativa",
   "campanha": null,
-  "integridade": "sha256:df5cd1c7aa903324d2e32e94129f0579e3c6b854fae3d28ad20b2bac2661db2a"
+  "integridade": "sha256:7071a0de5a8664c8060afa4889a70645549862fe95900ce8c2225a0966fa444c"
 }

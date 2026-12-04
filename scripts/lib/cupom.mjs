@@ -48,7 +48,11 @@ export const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n)
 export function paletaDaCor(cor) {
   const c = hexRgb(cor);
   const branco = [255, 255, 255], preto = [0, 0, 0];
-  const e = { d1: mistura(c, branco, 0.45), d2: c, f0: mistura(c, preto, 0.15), f1: c, f2: mistura(c, branco, 0.45) };
+  // escuro: clareia até passar o alvo (dez/2026; simétrico ao claro). Cor que
+  // já passa não muda (o #BEF227 da trader-perfeito sai igual)
+  let s = 0, ce = c;
+  while (contraste(ce, FUNDO_ESCURO) < ALVO_CLARO && s < 1) { s += 0.01; ce = mistura(c, branco, s); }
+  const e = { d1: mistura(ce, branco, 0.45), d2: ce, f0: mistura(ce, preto, 0.15), f1: ce, f2: mistura(ce, branco, 0.45) };
   // claro: escurece até passar o alvo; o d2 vem um degrau abaixo
   let t = 0, d1 = c;
   while (contraste(d1, FUNDO_CLARO) < ALVO_CLARO && t < 1) { t += 0.01; d1 = mistura(c, preto, t); }
@@ -130,7 +134,7 @@ export function cupomDaCampanha(campanha) {
    titulo  — título do popup
    texto   — corpo; \n separa parágrafos, **negrito** destaca (sem ==)
    nota    — opcional, bloco de observação no fim (texto puro)
-   fim     — data, hora e fuso (2026-12-14T23:59:59-03:00): depois dela o
+   fim     — OPCIONAL. Data, hora e fuso (2026-12-14T23:59:59-03:00): depois dela o
              botão e o popup somem sozinhos (inline antes da 1ª pintura e,
              com a página aberta, por um setTimeout no script/cupom.js). */
 export const RE_DATA_FIM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/;
@@ -138,14 +142,14 @@ function infoDoCupom(i) {
   if (typeof i !== 'object' || Array.isArray(i)) return { erro: 'tem que ser um objeto { "rotulo", "titulo", "texto", "nota", "fim" }' };
   const extras = Object.keys(i).filter((k) => !['rotulo', 'titulo', 'texto', 'nota', 'fim'].includes(k));
   if (extras.length) return { erro: `campo desconhecido: ${extras.join(', ')}`, dica: 'campos aceitos: rotulo, titulo, texto, nota, fim' };
-  for (const k of ['rotulo', 'titulo', 'texto', 'fim']) if (typeof i[k] !== 'string' || !i[k].trim()) return { erro: `"${k}" tem que ser um texto não vazio` };
+  for (const k of ['rotulo', 'titulo', 'texto']) if (typeof i[k] !== 'string' || !i[k].trim()) return { erro: `"${k}" tem que ser um texto não vazio` };
   for (const k of ['rotulo', 'titulo']) if (/\n|\*\*|==/.test(i[k])) return { erro: `"${k}" é uma linha de texto puro (sem \\n, ** ou ==)` };
   if (i.nota !== undefined && (typeof i.nota !== 'string' || !i.nota.trim() || /\n|\*\*|==/.test(i.nota))) return { erro: '"nota" é opcional; se vier, é uma linha de texto puro (sem \\n, ** ou ==)' };
-  if (!RE_DATA_FIM.test(i.fim) || Number.isNaN(Date.parse(i.fim))) return { erro: `"fim" tem que ter data, hora e fuso (veio ${JSON.stringify(i.fim)})`, dica: 'ex.: "2026-12-14T23:59:59-03:00"' };
+  if (i.fim !== undefined && (typeof i.fim !== 'string' || !RE_DATA_FIM.test(i.fim) || Number.isNaN(Date.parse(i.fim)))) return { erro: `"fim" tem que ter data, hora e fuso (veio ${JSON.stringify(i.fim)})`, dica: 'ex.: "2026-12-14T23:59:59-03:00"' };
   if (/==/.test(i.texto)) return { erro: '"texto" aceita **negrito** e \\n, não ==destaque==' };
   const t = lerMarcacao(i.texto);
   if (t.erro) return { erro: `"texto": ${t.erro}` };
-  return { rotulo: i.rotulo.trim(), titulo: i.titulo.trim(), paragrafos: t.linhas, nota: i.nota ? i.nota.trim() : null, fim: i.fim };
+  return { rotulo: i.rotulo.trim(), titulo: i.titulo.trim(), paragrafos: t.linhas, nota: i.nota ? i.nota.trim() : null, fim: i.fim || null };
 }
 
 // O texto corrido do "info", sem a marcação: é o que o leitor lê (o teste
@@ -199,7 +203,7 @@ export function markupCupom(cupom, indent = '          ') {
     const d = `<strong class="cupom-z7__d cupom-z7__d--${n}"><span class="cupom-z7__dt">${t}</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">${t}</span></span></strong>`;
     return p.antes || p.depois ? `<span class="cupom-z7__cola">${esc(p.antes || '')}${d}${esc(p.depois || '')}</span>` : d;
   };
-  const estilo = cupom.paleta ? ` style="${Object.entries(cupom.paleta.vars).map(([k, v]) => `${k}:${v}`).join(';')}"` : '';
+  const estilo = cupom.paleta ? ` style="${[...Object.entries(cupom.paleta.vars), ['--cz-cor', cupom.cor.toUpperCase()]].map(([k, v]) => `${k}:${v}`).join(';')}"` : '';
   const i = indent;
   return [
     ...(cupom.fonte ? [`${i}${fonteComentario(cupom.fonte)}`] : []),
@@ -214,7 +218,7 @@ export function markupCupom(cupom, indent = '          ') {
     // cupom pronto sumir para entrar); com movimento reduzido nada fica pendente.
     // Com "info", o mesmo inline esconde botão e popup se a data já passou
     // (window.__cupomInfoNow: a data mockada do harness, como o __veuNow).
-    `${i}  <script>(function(c){${cupom.info ? INLINE_FIM : ''}if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)c.setAttribute('data-anim','pendente')})(document.currentScript.parentNode)</script>`,
+    `${i}  <script>(function(c){${cupom.info && cupom.info.fim ? INLINE_FIM : ''}if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)c.setAttribute('data-anim','pendente')})(document.currentScript.parentNode)</script>`,
     `${i}</div>`,
   ].join('\n');
 }
@@ -232,7 +236,7 @@ const SVG_FECHAR = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden=
 function markupInfo(info, i) {
   const par = (l) => l.map((p) => (p.tipo === 'negrito' ? `<b>${esc(p.texto)}</b>` : esc(p.texto))).join('');
   return [
-    `${i}<button type="button" class="cupom-z7__info" data-cupom-info data-fim="${esc(info.fim)}" aria-haspopup="dialog" aria-controls="cupom-info">${SVG_INFO}<span>${esc(info.rotulo)}</span></button>`,
+    `${i}<button type="button" class="cupom-z7__info" data-cupom-info${info.fim ? ` data-fim="${esc(info.fim)}"` : ''} aria-haspopup="dialog" aria-controls="cupom-info">${SVG_INFO}<span>${esc(info.rotulo)}</span></button>`,
     `${i}<dialog class="cupom-info" id="cupom-info" aria-labelledby="cupom-info-titulo">`,
     `${i}  <div class="cupom-info__painel" data-lenis-prevent>`,
     `${i}    <form method="dialog" class="cupom-info__fechar"><button type="submit" class="cupom-info__x" aria-label="Fechar">${SVG_FECHAR}</button></form>`,

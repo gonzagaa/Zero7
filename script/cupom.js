@@ -30,9 +30,14 @@
       botaoInfo.hidden = true;
       popup.remove();
     };
-    var falta = Date.parse(botaoInfo.getAttribute("data-fim")) - agora();
-    if (!(falta > 0)) expirar();
-    else if (falta < 24 * 864e5) setTimeout(expirar, falta);
+    // sem data-fim (campanha que não comunica prazo, dez/2026): não expira —
+    // o botão sai por commit
+    var dataFim = botaoInfo.getAttribute("data-fim");
+    if (dataFim) {
+      var falta = Date.parse(dataFim) - agora();
+      if (!(falta > 0)) expirar();
+      else if (falta < 24 * 864e5) setTimeout(expirar, falta);
+    }
 
     var travar = function (sim) {
       var barra = window.innerWidth - document.documentElement.clientWidth;

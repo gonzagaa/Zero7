@@ -157,6 +157,14 @@ caso('"info": botão <button> com aria-haspopup, <dialog> com título, texto, no
   assert.equal(textoDoInfo(c.info), 'Primeiro de 1º a 14 de dezembro, sim. Depois em 5 dias.');
   assert.deepEqual(fonteDoBloco(`<!-- cupom:inicio -->\n${m}\n<!-- cupom:fim -->`).info, INFO, 'a fonte guarda o "info" para regenerar');
 });
+caso('"info" sem "fim": nenhuma data no HTML e nenhum inline de expiração', () => {
+  const { fim, ...semFim } = INFO;
+  const c = cup({ titulo: 'T', subtitulo: 'x', info: semFim });
+  assert.ok(c && !c.erro, c && c.erro);
+  const m = markupCupom(c);
+  assert.match(m, /data-cupom-info aria-haspopup="dialog"/);
+  assert.ok(!/data-fim|__cupomInfoNow/.test(m));
+});
 caso('"info": erros de campo, marcação e data', () => {
   const e = (info) => cup({ titulo: 'T', subtitulo: 'x', info }).erro || '';
   assert.match(e({ ...INFO, fim: '2026-12-14' }), /data, hora e fuso/);
@@ -224,7 +232,13 @@ caso('erros: campos, marcação e cor', () => {
   assert.ok(cup({ titulo: 'T', subtitulo: '====' }).erro, 'marcação vazia');
   assert.ok(cup({ titulo: 'T', subtitulo: 'x', cor: 'teal' }).erro, 'cor não hex');
   assert.ok(cup({ titulo: 'T', subtitulo: 'x', cor: '#123' }).erro, 'hex curto');
-  assert.ok(/escura demais/.test(cup({ titulo: 'T', subtitulo: 'x', cor: '#1A1A40' }).erro), 'cor escura demais para o tema escuro');
+  // cor escura para o tema escuro: desde dez/2026 é CLAREADA até 5,5:1 (simétrico ao claro), não recusada
+  const escura = cup({ titulo: 'T', subtitulo: 'x', cor: '#1A1A40' });
+  assert.ok(!escura.erro && escura.paleta.contrastes.escuro >= 5.5, 'cor escura: clareada no tema escuro');
+  const natal = cup({ titulo: 'T', subtitulo: 'x', cor: '#BC2236' });
+  assert.ok(!natal.erro && natal.paleta.contrastes.escuro >= 4.5 && natal.paleta.contrastes.claro >= 4.5);
+  assert.equal(cup({ titulo: 'T', subtitulo: 'x', cor: '#BEF227' }).paleta.vars['--cze-d2'], '#BEF227', 'cor que já passa não muda');
+  assert.match(markupCupom(natal), /--cz-cor:#BC2236/, 'a cor crua vai em --cz-cor (tema de Natal, claro)');
   assert.ok(/desconhecido/.test(cup({ titulo: 'T', subtitulo: 'x', link: '#a' }).erro), 'campo a mais');
 });
 caso('troca só entre as marcas; sem as marcas, lança', () => {
@@ -267,7 +281,8 @@ console.log('\ncampanha-atual.json (regra 30)');
   const CAMP = { slug: slugNoSite, nome: 'Teste', publico: PUB };
   caso('gera: schema 1, gerado_em, sem preço, aponta o planos.json e os campos a comparar', () => {
     const o = gerarCampanhaAtual(CAMP, htmlCamp, planos, AGORA);
-    assert.equal(o.schema, 1);
+    assert.equal(o.schema, 2);
+    assert.deepEqual(o.campanha.prazo, { informar_ao_cliente: true });
     assert.equal(o.gerado_em, '2026-12-05T12:00:00-03:00');
     assert.equal(o.ativa, true);
     assert.deepEqual(o.campanha.precos, { url: '/home/script/planos.json', modo, planos: PUB.desconto.planos, campo_de: 'oldPrice', campo_por: 'avista' });
@@ -310,11 +325,22 @@ console.log('\ncampanha-atual.json (regra 30)');
     const e = (pub) => validarPublico({ publico: { ...PUB, ...pub } }, planos).erro || '';
     assert.match(e({ fim: '2026-12-31' }), /data, hora e fuso/);
     assert.match(e({ condicoes: [{ ...PUB.condicoes[0] }, { ...PUB.condicoes[0] }] }), /repetida/);
-    assert.match(e({ condicoes: [{ id: 'a', fim: PUB.fim, texto: ['x'] }] }), /"inicio" tem que ter data/);
+    assert.match(e({ condicoes: [{ id: 'a', inicio: '2026-12-01', fim: PUB.fim, texto: ['x'] }] }), /"inicio" tem que ter data/);
+    assert.equal(e({ condicoes: [{ id: 'a', texto: [PUB.condicoes[0].texto[0]] }] }), '', 'condição sem datas é válida (data é opcional)');
     const inativo = planos.config.modes.find((m) => !m.active);
     if (inativo) assert.match(e({ desconto: { ...PUB.desconto, modo: inativo.id } }), /não está ativo/);
     assert.match(e({ desconto_anunciado: `${pct + 7}% OFF` }), /anunciado/);
     assert.match(validarPublico({ slug: 'x' }, planos).erro, /falta o bloco "publico"/);
+  });
+  caso('sem prazo comunicado: nenhuma data no arquivo e a instrução para o robô; data junto é recusada', () => {
+    const { inicio, fim, ...semDatas } = PUB;
+    const pub = { ...semDatas, prazo: { informar_ao_cliente: false }, condicoes: PUB.condicoes.map(({ inicio, fim, ...c }) => c) };
+    const o = gerarCampanhaAtual({ ...CAMP, publico: pub }, htmlCamp, planos, AGORA);
+    assert.deepEqual(o.campanha.prazo, { informar_ao_cliente: false, instrucao: 'Não informe ao cliente o prazo da oferta.' });
+    assert.ok(!/"inicio"|"fim"/.test(JSON.stringify(o)), 'nenhuma data');
+    assert.deepEqual(conferirCampanhaAtual(serializar(o), htmlCamp, planos, Date.parse('2027-06-01T00:00:00-03:00')), [], 'sem data, nada vence');
+    assert.match(validarPublico({ publico: { ...pub, fim: '2026-12-31T23:59:59-03:00' } }, planos).erro, /não entra data nenhuma/);
+    assert.match(validarPublico({ publico: { ...pub, prazo: { informar_ao_cliente: 'não' } } }, planos).erro, /"publico.prazo"/);
   });
   caso('cupom.codigo: null sem código; o código quando a campanha tem um; formato inváhtmlCamp recusa', () => {
     const o = gerarCampanhaAtual(CAMP, htmlCamp, planos, AGORA);
