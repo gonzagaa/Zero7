@@ -392,6 +392,13 @@ console.log('\nconfig.paginaDosPlanos (planos.json)');
     assert.match(pdp(BOA.replace('2026-12', '2026-13')).join(), /AAAA-MM-slug/);
     assert.match(pdp(BOA.replace('utm_term=geral', 'utm_term=a%20b')).join(), /só aceita/);
   });
+  caso('invisível colado (zero-width, NBSP, BOM), barra invertida e forma não canônica: recusa', () => {
+    for (const inv of ['​', ' ', '﻿']) assert.match(pdp(BOA.replace('geral', 'ger' + inv + 'al')).join(), /invisível/);
+    assert.match(pdp(BOA.replace('/home/', '/home\\')).join(), /barra invertida/);
+    assert.match(pdp(BOA.replace('zero7.com.br/', 'zero7.com.br:443/')).join(), /canônica/);
+    assert.match(pdp(BOA.replace('/home/', '/./home/')).join(), /canônica/);
+    assert.equal(new URL(BOA).href, BOA);
+  });
 }
 
 console.log(`\n${ok} casos ok`);

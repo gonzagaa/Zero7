@@ -43,7 +43,14 @@ export function conferirPaginaDosPlanos(planos, html) {
   const p = [];
   if (v !== v.toLowerCase()) p.push(`${CAMPO}: tem maiúscula`);
   if (/\s/.test(v)) p.push(`${CAMPO}: tem espaço`);
-  if (/[^\x21-\x7e]/.test(v)) p.push(`${CAMPO}: tem acento ou caractere fora do ASCII`);
+  // só ASCII visível: barra acento e o invisível que vem colado de planilha
+  // ou WhatsApp (zero-width, NBSP, BOM)
+  if (/[^\x21-\x7e]/.test(v)) p.push(`${CAMPO}: tem acento, caractere invisível ou fora do ASCII visível`);
+  if (v.includes('\\')) p.push(`${CAMPO}: tem barra invertida`);
+  // forma canônica: o robô recusa endereço que o new URL() reescreveria
+  let canon = null;
+  try { canon = new URL(v).href; } catch { p.push(`${CAMPO}: não é um endereço válido`); }
+  if (canon !== null && canon !== v) p.push(`${CAMPO}: fora da forma canônica — new URL().href dá ${JSON.stringify(canon)}`);
   const nQ = v.split('?').length - 1, nH = v.split('#').length - 1;
   if (nQ !== 1 || nH !== 1) p.push(`${CAMPO}: precisa de exatamente um "?" e um "#" (tem ${nQ} e ${nH})`);
   else if (v.indexOf('#') < v.indexOf('?')) p.push(`${CAMPO}: o "#" vem antes do "?" — a UTM vira parte da âncora e não chega ao checkout`);
