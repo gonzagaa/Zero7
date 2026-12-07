@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HREF_PADRAO, hrefDaCampanha, religarTarja, trocarHrefTarja } from './lib/tarja.mjs';
 import { CUPOM_APROVADO, FUNDO_CLARO, contraste, cupomDaCampanha, fonteDoBloco, markupCupom, textoDoInfo, trocarCupom } from './lib/cupom.mjs';
+import { ancoraDosPlanos, conferirPaginaDosPlanos } from './lib/pagina-dos-planos.mjs';
 import { arquivoInativo, conferirCampanhaAtual, gerarCampanhaAtual, serializar, textoDoSite, validarPublico, valorBRL } from './lib/campanha.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -352,6 +353,44 @@ console.log('\ncampanha-atual.json (regra 30)');
   });
   caso('o texto do site junta <b> sem espaço ("<b>x</b>," é "x,")', () => {
     assert.equal(textoDoSite('<p>de <b>1º a 14</b>, pode</p>').trim(), 'de 1º a 14, pode');
+  });
+}
+
+console.log('\nconfig.paginaDosPlanos (planos.json)');
+{
+  const BOA = 'https://zero7.com.br/home/?utm_source=zendesk&utm_medium=referral&utm_campaign=2026-12-natal-com-reinicio&utm_term=geral&utm_content=cta-descricao#plan';
+  const pdp = (u) => conferirPaginaDosPlanos({ config: { paginaDosPlanos: u } }, lido);
+  caso('o planos.json do repo passa; a âncora vem da <section class="planos">', () => {
+    assert.equal(ancoraDosPlanos(lido), 'plan');
+    assert.deepEqual(conferirPaginaDosPlanos(JSON.parse(fs.readFileSync(path.join(RAIZ, 'script', 'planos.json'), 'utf8')), lido), []);
+    assert.deepEqual(pdp(BOA), []);
+  });
+  caso('ausente, outro domínio, http, outro caminho ou outra âncora: recusa', () => {
+    assert.match(conferirPaginaDosPlanos({ config: {} }, lido)[0], /não existe/);
+    assert.ok(pdp(BOA.replace('zero7.com.br', 'zero7.com.br.evil.com')).length);
+    assert.ok(pdp(BOA.replace('https:', 'http:')).length);
+    assert.ok(pdp(BOA.replace('/home/', '/natal/')).length);
+    assert.match(pdp(BOA.replace('#plan', '#faq')).join(), /âncora/);
+    assert.match(conferirPaginaDosPlanos({ config: { paginaDosPlanos: BOA } }, lido.replace('id="plan" class="planos', 'id="planos2" class="planos')).join(), /mesmo commit/);
+  });
+  caso('"#" antes do "?", dois "?" ou sem "#": recusa', () => {
+    assert.match(pdp('https://zero7.com.br/home/#plan?utm_source=a&utm_medium=b&utm_campaign=2026-12-x&utm_term=c&utm_content=d').join(), /antes do "\?"/);
+    assert.ok(pdp(BOA.replace('&utm_term', '?utm_term')).length);
+    assert.ok(pdp(BOA.replace('#plan', '')).length);
+  });
+  caso('os cinco UTM, uma vez cada, não vazios; nada além deles', () => {
+    assert.match(pdp(BOA.replace('&utm_term=geral', '')).join(), /falta utm_term/);
+    assert.match(pdp(BOA.replace('utm_term=geral', 'utm_term=')).join(), /utm_term vazio/);
+    assert.match(pdp(BOA.replace('#plan', '&utm_term=x#plan')).join(), /2 vezes/);
+    assert.match(pdp(BOA.replace('#plan', '&gclid=1#plan')).join(), /não é de UTM/);
+  });
+  caso('minúsculo, sem espaço, sem acento; utm_campaign AAAA-MM-slug (pega o "20206-12")', () => {
+    assert.match(pdp(BOA.replace('zendesk', 'Zendesk')).join(), /maiúscula/);
+    assert.match(pdp(BOA.replace('geral', 'ger al')).join(), /espaço/);
+    assert.match(pdp(BOA.replace('natal-com-reinicio', 'natal-com-reinício')).join(), /acento/);
+    assert.match(pdp(BOA.replace('2026-12', '20206-12')).join(), /AAAA-MM-slug/);
+    assert.match(pdp(BOA.replace('2026-12', '2026-13')).join(), /AAAA-MM-slug/);
+    assert.match(pdp(BOA.replace('utm_term=geral', 'utm_term=a%20b')).join(), /só aceita/);
   });
 }
 

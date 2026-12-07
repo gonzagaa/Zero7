@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { conferirPaginaDosPlanos } from './lib/pagina-dos-planos.mjs';
 import { ARQUIVO, arquivoInativo, conferirCampanhaAtual, gerarCampanhaAtual, serializar } from './lib/campanha.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,6 +26,9 @@ if (argv[0] === '--conferir') {
   const atual = fs.existsSync(ARQ) ? fs.readFileSync(ARQ, 'utf8') : null;
   const problemas = conferirCampanhaAtual(atual, html, planos);
   if (problemas.length) sai(`${ARQUIVO}:\n  ✗ ${problemas.join('\n  ✗ ')}`);
+  const pp = conferirPaginaDosPlanos(planos, html);
+  if (pp.length) sai(`script/planos.json:\n  ✗ ${pp.join('\n  ✗ ')}`);
+  console.log(`config.paginaDosPlanos ok: ${planos.config.paginaDosPlanos}`);
   const a = JSON.parse(atual);
   console.log(`${ARQUIVO} ok: ${a.ativa ? `campanha "${a.campanha.slug}"${a.campanha.fim ? ` até ${a.campanha.fim}` : " (sem prazo comunicado)"}, ${a.campanha.condicoes.length} condição(ões)` : 'nenhuma campanha ativa'}`);
   process.exit(0);

@@ -2,6 +2,7 @@
   "config": {
     "defaultMode": "reinicio",
     "hideButtonsWhenSingleMode": true,
+    "paginaDosPlanos": "https://zero7.com.br/home/?utm_source=zendesk&utm_medium=referral&utm_campaign=2026-12-natal-com-reinicio&utm_term=geral&utm_content=cta-descricao#plan",
     "modes": [
       {
         "id": "60dias",

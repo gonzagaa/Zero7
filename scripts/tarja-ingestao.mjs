@@ -366,4 +366,5 @@ if (orfaos.length) {
 }
 console.log(`\n   shots: shots/tarja-video-${rotulo}/ (pôster, vídeo rodando e quadro 0 em 390/1079/1366/1920)`);
 console.log(`   medidas: ${path.relative(RAIZ, relatorio)}, medidas/tarja-video-${rotulo}-*.json`);
+console.log(`\n⚠ confira: a UTM de config.paginaDosPlanos (script/planos.json) é a do link do suporte desta campanha? hoje: ${planosJson.config && planosJson.config.paginaDosPlanos}`);
 console.log(`\n✓ pronto para commit (tudo no stage — confira com git status). Sugestão:\n   git commit -m "feat: tarja ${slug} em vídeo"\n   depois: push → TurboCloud + purge → node scripts/producao.mjs https://zero7.com.br/home/`);
