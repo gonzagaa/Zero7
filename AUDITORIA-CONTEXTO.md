@@ -1931,8 +1931,9 @@ Reclame Aqui, no rodapé: terceiro, fora desta rodada.
   sociais não têm nome — o leitor de tela anuncia só "link"; o link da tarja
   envolve uma imagem sem alt; as setas do carrossel dizem "Next slide" e
   "Previous slide", o padrão em inglês do Swiper.
-- **"Cookie" tem `href=""`**: recarrega a própria página. ("Políticas de Uso"
-  aponta para o regulamento desde dez/2026, na home, nas de obrigado e no cert/.)
+- ~~"Cookie" e "Políticas de Uso" com `href=""`~~ resolvido em dez/2026: "Cookie"
+  vai para a seção 3 da política de privacidade (#politica-03-como-usamos-cookies)
+  e "Políticas de Uso" para o regulamento — home, obrigado e cert/.
 - **Vídeos do #ba sem controle de pausa** para quem não pediu movimento
   reduzido (WCAG 2.2.2). Resolver pede um controle visível novo.
 - **A palavra do herói troca a cada 2s mesmo com movimento reduzido** — sem
@@ -1966,9 +1967,10 @@ Reclame Aqui, no rodapé: terceiro, fora desta rodada.
   fundo do #ba, que repetiam o `<h3>` do cartão, foram para `alt=""`. Segue
   em aberto o que é estrutura: os três cartões do #topicos têm o título só
   dentro da imagem, sem `<h3>` em HTML.
-- **"Cookie"** segue com `href=""`, recarregando a própria página. "Políticas
-  de Uso" aponta para https://zero7.com.br/regulamento/ (dez/2026, pedido do
-  Gustavo: não existe página própria de políticas de uso).
+- **"Cookie" e "Políticas de Uso"** (dez/2026, pedido do Gustavo): "Cookie"
+  aponta para https://zero7.com.br/home/politica-de-privacidade/#politica-03-como-usamos-cookies
+  e "Políticas de Uso" para https://zero7.com.br/regulamento/ (não existe página
+  própria de políticas de uso). Se o id da seção 3 mudar, o link quebra.
 - **A barra no destino do redirect** (`/home` -> `/home/`, SEO-05) ficou de
   fora da fase 18: a regra não está em nenhum `.htaccess` do repositório, mora
   na raiz do documento, fora daqui. É edição à mão.
