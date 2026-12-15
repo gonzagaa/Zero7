@@ -65,6 +65,7 @@ import ffprobeStatic from 'ffprobe-static';
 import sharp from 'sharp';
 import { DURACAO, VARIANTES, cobertura, hrefDaCampanha, religarTarja, trocarHrefTarja } from './lib/tarja.mjs';
 import { cupomDaCampanha, markupCupom, trocarCupom } from './lib/cupom.mjs';
+import { levaDaCampanha, textoDoSelo, trocarSelos } from './lib/planos-leva.mjs';
 import { ARQUIVO as ARQ_CAMPANHA, gerarCampanhaAtual, serializar, validarPublico } from './lib/campanha.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -117,6 +118,9 @@ if (link.erro) aborta(link.erro, link.dica || '');
 // cupom validado aqui, antes do encode: erro de texto não pode custar minutos de vídeo
 const cupom = cupomDaCampanha(campanha);
 if (cupom && cupom.erro) aborta(cupom.erro, cupom.dica || '');
+// "planos": { "quantidade": N } liga o selo "Você leva N planos" nos cards
+const leva = levaDaCampanha(campanha);
+if (leva && leva.erro) aborta(leva.erro);
 // "publico" (o /home/campanha-atual.json, regra 30) validado aqui também,
 // contra o planos.json: o desconto anunciado tem que ser o praticado
 const planosJson = JSON.parse(fs.readFileSync(path.join(RAIZ, 'script', 'planos.json'), 'utf8'));
@@ -267,6 +271,19 @@ if (cupom) {
 }
 linha(cupomResumo);
 
+// selo "Você leva N planos. Cada um sai por R$ Z" nos cards: com "planos"
+// no campanha.json entra; sem ele sai (o card volta ao de antes)
+let levaResumo;
+{
+  let tr;
+  try { tr = trocarSelos(html, planosJson, leva ? leva.quantidade : null); } catch (e) { aborta(`index.html: ${e.message}`); }
+  html = tr.html;
+  levaResumo = leva
+    ? `selo dos cards: "${textoDoSelo(leva.quantidade, 'R$ …')}" em ${tr.selos.length} card(s) (${tr.selos.map((s) => `${s.id} ${s.valor}`).join(', ')})`
+    : `sem "planos" no campanha.json — cards sem o selo${tr.mudou ? ' (selos da campanha anterior removidos)' : ''}`;
+}
+linha(levaResumo);
+
 // contador: só as datas de prazosPromo (regra 5)
 let contadorResumo = 'sem "fim" no campanha.json — prazos do contador intocados';
 if (campanha.fim) {
@@ -354,6 +371,7 @@ const dif = String(git('diff', '--cached', '-U0', '--', 'index.html').out).split
 console.log(dif.map((l) => '     ' + l.trim()).join('\n'));
 linha(hrefResumo);
 linha(cupomResumo);
+linha(levaResumo);
 linha(contadorResumo);
 linha(campanhaResumo);
 linha(REGUA_TROCA === 1 ? 'régua da troca pôster → vídeo: 1% (padrão)' : `régua da troca pôster → vídeo: ${REGUA_TROCA}% (AMPLIADA por --regua-troca; padrão 1% — AUDITORIA, regra 26)`);

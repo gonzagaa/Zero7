@@ -213,6 +213,23 @@
         }
       }
 
+      // SELO "Você leva N planos. Cada um sai por R$ Z" (só existe com
+      // "planos" no campanha.json; o npm run tarja injeta). Z = à vista ÷ N,
+      // cortando os centavos (como a LP): o valor acompanha o planos.json.
+      const cadaEl = card.querySelector(".plano-leva .js-cada");
+      if (cadaEl && cfg.avista) {
+        const n = Number(cadaEl.closest(".plano-leva").getAttribute("data-quantidade")) || 2;
+        const m = /R\$\s*([\d.]+),(\d{2})/.exec(String(cfg.avista));
+        if (m) {
+          const c = Math.floor((Number(m[1].replace(/\./g, "")) * 100 + Number(m[2])) / n);
+          const novo = "R$ " + String(Math.floor(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + String(c % 100).padStart(2, "0");
+          if (cadaEl.textContent !== novo) {
+            cadaEl.textContent = novo;
+            flashPreco(cadaEl);
+          }
+        }
+      }
+
       // CHECKOUT
       const link = card.querySelector(".js-checkout");
       if (link && cfg.checkout) {

@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { conferirPaginaDosPlanos } from './lib/pagina-dos-planos.mjs';
+import { conferirSelos } from './lib/planos-leva.mjs';
 import { ARQUIVO, arquivoInativo, conferirCampanhaAtual, gerarCampanhaAtual, serializar } from './lib/campanha.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,6 +30,8 @@ if (argv[0] === '--conferir') {
   const pp = conferirPaginaDosPlanos(planos, html);
   if (pp.length) sai(`script/planos.json:\n  ✗ ${pp.join('\n  ✗ ')}`);
   console.log(`config.paginaDosPlanos ok: ${planos.config.paginaDosPlanos}`);
+  const ps = conferirSelos(html, planos);
+  if (ps.length) sai(`index.html × planos.json:\n  ✗ ${ps.join('\n  ✗ ')}`);
   const a = JSON.parse(atual);
   console.log(`${ARQUIVO} ok: ${a.ativa ? `campanha "${a.campanha.slug}"${a.campanha.fim ? ` até ${a.campanha.fim}` : " (sem prazo comunicado)"}, ${a.campanha.condicoes.length} condição(ões)` : 'nenhuma campanha ativa'}`);
   process.exit(0);

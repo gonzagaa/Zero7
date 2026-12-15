@@ -368,6 +368,43 @@
     margin-top: 3rem;
 }
 
+/* Selo "Você leva N planos. Cada um sai por R$ Z" (dez/2026, campanha
+   natal-do-trader-cupom): só existe com "planos" no campanha.json — o npm
+   run tarja injeta abaixo do à vista (scripts/lib/planos-leva.mjs). Estilo
+   do selo da LP lp-natal (pcard__presente): fundo rosado, texto vermelho
+   escuro, borda tracejada, ícone de presente. Igual nos dois temas (é um
+   ticket claro; #8E0F24 sobre #FFF4F1 dá 9,9:1). O botão sobe 1rem quando
+   o selo existe, para o card crescer o mínimo. */
+.planos .card .price .plano-leva {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    margin: .8rem 0 0;
+    padding: .5rem 1rem;
+    border: 1.5px dashed rgb(180 25 49 / .45);
+    border-radius: 1rem;
+    background: #FFF4F1;
+    color: #8E0F24;
+    font-family: var(--tts);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: left;
+}
+
+.planos .card .price .plano-leva .plano-leva__ico {
+    flex: none;
+    color: #B41931;
+}
+
+.planos .card .price .plano-leva .js-cada {
+    white-space: nowrap;
+}
+
+.planos .card:has(.plano-leva) .btn {
+    margin-top: 2rem;
+}
+
 /* .planos .swiper-button-next,
 .planos .swiper-button-prev {
     display: none;

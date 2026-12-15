@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { HREF_PADRAO, hrefDaCampanha, religarTarja, trocarHrefTarja } from './lib/tarja.mjs';
 import { CUPOM_APROVADO, FUNDO_CLARO, contraste, cupomDaCampanha, fonteDoBloco, markupCupom, semQuebraNumero, textoDoInfo, trocarCupom } from './lib/cupom.mjs';
 import { ancoraDosPlanos, conferirPaginaDosPlanos } from './lib/pagina-dos-planos.mjs';
+import { conferirSelos, levaDaCampanha, markupSelo, textoDoSelo, trocarSelos, valorPorPlano } from './lib/planos-leva.mjs';
 import { arquivoInativo, conferirCampanhaAtual, gerarCampanhaAtual, serializar, textoDoSite, validarPublico, valorBRL } from './lib/campanha.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -418,6 +419,51 @@ console.log('\nconfig.paginaDosPlanos (planos.json)');
     assert.match(pdp(BOA.replace('zero7.com.br/', 'zero7.com.br:443/')).join(), /canônica/);
     assert.match(pdp(BOA.replace('/home/', '/./home/')).join(), /canônica/);
     assert.equal(new URL(BOA).href, BOA);
+  });
+}
+
+console.log('\nselo "Você leva N planos" nos cards (campanha.json "planos")');
+{
+  const planos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'script', 'planos.json'), 'utf8'));
+  const semSelo = trocarSelos(lido, null, null).html; // o index.html sem nenhum selo
+  caso('valor por plano: à vista ÷ N cortando os centavos, como a LP (761,75 → 380,87)', () => {
+    assert.equal(valorPorPlano('ou R$761,75 à vista', 2), 'R$ 380,87');
+    assert.equal(valorPorPlano('ou R$1.484,25 à vista', 2), 'R$ 742,12');
+    assert.equal(valorPorPlano('R$ 2.000,01', 2), 'R$ 1.000,00');
+    assert.equal(valorPorPlano('ou R$156,75 à vista', 2), 'R$ 78,37');
+    assert.equal(valorPorPlano('ou R$156,75 à vista', 3), 'R$ 52,25');
+    assert.equal(valorPorPlano('sem preço', 2), '');
+  });
+  caso('campo "planos" do campanha.json: { quantidade } de 2 a 9; outra forma é recusada', () => {
+    assert.equal(levaDaCampanha({ slug: 'x' }), null);
+    assert.deepEqual(levaDaCampanha({ planos: { quantidade: 2 } }), { quantidade: 2 });
+    for (const ruim of [{ quantidade: 1 }, { quantidade: '2' }, { quantidade: 2.5 }, { quantidade: 2, extra: 1 }, [2], 2]) assert.ok(levaDaCampanha({ planos: ruim }).erro, JSON.stringify(ruim));
+  });
+  caso('com o campo: um selo abaixo do à vista em cada um dos 8 cards, valor do modo ativo do planos.json', () => {
+    const r = trocarSelos(semSelo, planos, 2);
+    const modo = planos.config.defaultMode;
+    assert.equal(r.selos.length, 8);
+    assert.deepEqual(r.selos.map((s) => s.id).sort(), ['bit_junior', 'bit_trainee', 'expert', 'junior', 'master', 'pleno', 'senior', 'trainee']);
+    for (const s of r.selos) assert.equal(s.valor, valorPorPlano(planos[modo][s.id].avista, 2), s.id);
+    // logo abaixo da linha do à vista, na mesma indentação
+    assert.match(r.html, /( *)<p class="js-price-avista">.*<\/p>\r?\n\1<p class="plano-leva" data-quantidade="2">/);
+    assert.ok(r.html.includes(markupSelo(2, 'R$ 380,87')));
+    assert.equal(textoDoSelo(2, 'R$ 380,87'), 'Você leva 2 planos. Cada um sai por R$ 380,87');
+    assert.ok(textoDoSite(r.html).includes('Você leva 2 planos. Cada um sai por R$ 380,87'));
+    assert.deepEqual(conferirSelos(r.html, planos), []);
+    assert.equal(trocarSelos(r.html, planos, 2).mudou, false, 'rodar de novo não muda nada');
+  });
+  caso('sem o campo: o card volta EXATAMENTE ao de antes (byte a byte)', () => {
+    const com = trocarSelos(semSelo, planos, 2).html;
+    assert.equal(trocarSelos(com, planos, null).html, semSelo);
+    assert.equal(trocarSelos(semSelo, planos, null).mudou, false);
+  });
+  caso('check: selo com valor que não bate com o planos.json reprova', () => {
+    const com = trocarSelos(semSelo, planos, 2).html;
+    assert.match(conferirSelos(com.replace('R$ 380,87', 'R$ 380,88'), planos).join(), /senior/);
+  });
+  caso('o index.html de hoje: os selos (se houver) batem com o planos.json', () => {
+    assert.deepEqual(conferirSelos(lido, planos), []);
   });
 }
 
