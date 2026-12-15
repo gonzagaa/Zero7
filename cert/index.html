@@ -302,54 +302,9 @@
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KCJQPMC" height="0" width="0"
       style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
-  <script>
-    function getFbp() {
-      const existing = localStorage.getItem('_fbp');
-      if (existing) return existing;
-      const fbp = 'fb.1.' + Date.now() + '.' + Math.floor(Math.random() * 1e10);
-      localStorage.setItem('_fbp', fbp);
-      return fbp;
-    }
-
-    function getFbc() {
-      const fbclid = new URLSearchParams(window.location.search).get('fbclid');
-      if (!fbclid) return '';
-      return 'fb.1.' + Date.now() + '.' + fbclid;
-    }
-
-    function generateEventID() {
-      return '_' + Math.random().toString(36).substring(2, 11);
-    }
-
-    function sendPageViewEvent() {
-      const eventID = generateEventID();
-      const fbp = getFbp();
-      const fbc = getFbc();
-
-      // Disparo do Pixel
-      fbq('track', 'PageView', {}, { eventID });
-      console.log('📤 Pixel PageView enviado com eventID:', eventID);
-
-      // Disparo da API
-      fetch('https://backend-api-zero7.vercel.app/api/send-event', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          event_name: 'PageView',
-          event_id: eventID,
-          fbp,
-          fbc,
-          email: 'anonimo@teste.com'
-        })
-      })
-        .then(res => res.json())
-        .then(data => console.log('📥 Resposta API Facebook:', data))
-        .catch(err => console.error('❌ Erro na chamada da API:', err));
-    }
-
-    // Execute assim que a página carregar
-    window.addEventListener('DOMContentLoaded', sendPageViewEvent);
-  </script>
+  <!-- Pixel 553 da Meta: PageView no navegador + API de conversões, mesmo
+       event_id (o 757 fica só no GTM). Ver script/metaPixel553.js. -->
+  <script src="../script/metaPixel553.js?v=dez26-px553"></script>
   <script>
     let prefix = ["https://app.4st.com.br"];
 

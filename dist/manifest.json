@@ -2,6 +2,7 @@
  "gerado_por": "scripts/build.mjs",
  "fontes": {
   "css (36 arquivos)": "dist/home.8605e690.css",
+  "script/metaPixel553.js": "dist/script/metaPixel553.c49af258.js",
   "script/global.js": "dist/script/global.38417c2f.js",
   "script/4selet.js": "dist/script/4selet.5fe202d3.js",
   "script/blackPlanos.js": "dist/script/blackPlanos.4c1b763c.js",
@@ -49,6 +50,7 @@
   "pasta": "regulamento",
   "css": "dist/regulamento.f9c47e09.css",
   "js": {
+   "script/metaPixel553.js": "dist/script/metaPixel553.c49af258.js",
    "script/regulamento.js": "dist/script/regulamento.94827c65.js"
   },
   "palavras": 5064,
@@ -64,6 +66,7 @@
   "pasta": "politica-de-privacidade",
   "css": "dist/regulamento.f9c47e09.css",
   "js": {
+   "script/metaPixel553.js": "dist/script/metaPixel553.c49af258.js",
    "script/regulamento.js": "dist/script/regulamento.94827c65.js"
   },
   "palavras": 1796,

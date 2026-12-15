@@ -82,6 +82,27 @@ GSAP + countUp (cdnjs.cloudflare.com). As fontes são servidas de `css/fonts/`
 5. Sincronize no painel do TurboCloud.
 6. `node scripts/producao.mjs https://zero7.com.br/home/` — a verificação pós-deploy.
 
+## Pixel 553 (Meta) — no código, não no GTM
+
+Desde dez/2026 o pixel **553722946901869** é instalado por `script/metaPixel553.js`,
+incluído nas 13 páginas (home, as 9 de obrigado, regulamento, política e cert).
+Ele manda o PageView pelo navegador (`trackSingle`) e pela API própria
+(`backend-api-zero7.vercel.app/api/send-event`) com o **mesmo event_id**: o Meta
+deduplica os dois. Na home o pixel do navegador entra na primeira interação, junto
+com o GTM (`data-quando="interacao"`); a API sai no carregamento.
+
+- O pixel **757410515694979** continua só no GTM (a tag do modelo "Facebook Pixel").
+- No GTM, a tag de HTML personalizado que faz `fbq('init','553…')` +
+  `fbq('track','PageView')` em Todas as páginas tem que ter um **acionador de
+  bloqueio para o /home/** (Page Path começa com `/home/`). Não pause a tag: o mesmo
+  contêiner roda nas páginas do WordPress, que continuam dependendo dela. Sem o
+  bloqueio, aqui o 553 recebe PageView duplicado e o 757 volta a receber dois por
+  visita (o `track` sem `Single` manda para todo pixel iniciado na página).
+- Nunca use `fbq('track', …)` no site: com dois pixels na página, use
+  `fbq('trackSingle', '<id>', …)`.
+- A API manda para o pixel da variável `FACEBOOK_PIXEL_ID` na Vercel, que tem de
+  ser o 553.
+
 ## Como atualizar o regulamento
 
 1. Edite só o texto em `regulamento/conteudo.html` (inclusive a data em `<time datetime>`); o layout fica em `regulamento/index.html`.

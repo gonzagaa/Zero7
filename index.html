@@ -18,8 +18,9 @@
        mousemove (o mousemove dá segundos de folga no desktop antes de
        qualquer clique). Sem LCP, sem timer, sem load: quem não interage não
        carrega tag NENHUMA — e deixa de ser contado; o PageView server-side
-       do Meta (sendCapiPageView, backend próprio, intocado) continua
-       contando esses. O dataLayer segue nascendo AQUI, antes de tudo: push
+       do Meta (script/metaPixel553.js, API própria, sai no carregamento)
+       continua contando esses. O pixel 553 do navegador entra junto com o
+       GTM (window.__z7Interagiu + evento 'z7:interacao', abaixo). O dataLayer segue nascendo AQUI, antes de tudo: push
        anterior fica enfileirado e o container processa na chegada. Páginas
        de obrigado intocadas, com o snippet original. -->
   <script>
@@ -33,6 +34,10 @@
         if (injetado) return;
         injetado = true;
         for (var i = 0; i < EVENTOS.length; i++) window.removeEventListener(EVENTOS[i], injetar, OPTS);
+        // o pixel 553 (script/metaPixel553.js, data-quando="interacao")
+        // entra no mesmo momento que o GTM
+        window.__z7Interagiu = true;
+        try { document.dispatchEvent(new Event('z7:interacao')); } catch (e) {}
         var j = document.createElement('script');
         j.async = true;
         j.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KCJQPMC';
@@ -1894,70 +1899,9 @@ html.lenis,html.lenis body{height:auto}
 })();
   </script>
 
-  <script>
-  // gera e guarda o eventID ANTES para casar Pixel + API
-  window.__eventID = '_' + Math.random().toString(36).slice(2, 11);
-
-  function pixelReady() {
-    return typeof window.fbq === 'function' && window.fbq.loaded;
-  }
-
-  function safeTrackPageView() {
-    if (!pixelReady()) return false;
-    fbq('track', 'PageView', {}, { eventID: window.__eventID });
-    console.log('📤 Pixel PageView enviado com eventID:', window.__eventID);
-    return true;
-  }
-
-  window.addEventListener('DOMContentLoaded', function () {
-    // tenta por até ~3s (20 tentativas × 150ms)
-    let tries = 0;
-    const iv = setInterval(function () {
-      tries++;
-      if (safeTrackPageView() || tries > 20) clearInterval(iv);
-    }, 150);
-  });
-  </script>
-
-  <script>
-  function getFbp() {
-    const existing = localStorage.getItem('_fbp');
-    if (existing) return existing;
-    const fbp = 'fb.1.' + Date.now() + '.' + Math.floor(Math.random() * 1e10);
-    localStorage.setItem('_fbp', fbp);
-    return fbp;
-  }
-
-  function getFbc() {
-    const fbclid = new URLSearchParams(window.location.search).get('fbclid');
-    if (!fbclid) return '';
-    return 'fb.1.' + Date.now() + '.' + fbclid;
-  }
-
-  function sendCapiPageView() {
-    const fbp = getFbp();
-    const fbc = getFbc();
-
-    fetch('https://backend-api-zero7.vercel.app/api/send-event', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        event_name: 'PageView',
-        event_id: window.__eventID,           // <<< MESMO ID do Pixel
-        fbp,
-        fbc
-        // sem e-mail (dez/2026): não há e-mail real aqui; o anonimo@teste.com fixo
-        // juntava todos os eventos num usuário só
-      })
-    })
-    .then(r => r.json())
-    .then(d => console.log('📥 Resposta API Facebook:', d))
-    .catch(e => console.error('❌ Erro na chamada da API:', e));
-  }
-
-  // mantenha o envio da API no DOMContentLoaded
-  window.addEventListener('DOMContentLoaded', sendCapiPageView);
-  </script>
+  <!-- Pixel 553 da Meta: PageView no navegador (na primeira interação, com o
+       GTM) + API de conversões (no carregamento), mesmo event_id. -->
+  <script src="./dist/script/metaPixel553.c49af258.js" data-quando="interacao"></script>
 
   <script>
     let prefix = ["https://app.4st.com.br"];
