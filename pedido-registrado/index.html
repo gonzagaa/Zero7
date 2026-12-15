@@ -653,7 +653,22 @@
       style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
   <script>
+    // Pixel + API de conversões (PageView) das páginas de obrigado.
+    // O fbq vem do GTM, que carrega assíncrono: antes (até dez/2026) este
+    // bloco chamava fbq no DOMContentLoaded e, em ~2 de 3 visitas, dava
+    // "fbq is not defined" e nem a API saía. Agora espera o fbq (até 10 s);
+    // a API sai de qualquer jeito, com o mesmo event_id (o Meta deduplica).
+    // Sem e-mail: não há e-mail real aqui (o "anonimo@teste.com" fixo
+    // juntava todos os eventos num usuário só).
+    function getCookie(nome) {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + nome + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    }
+
+    // o _fbp/_fbc reais do pixel, quando existem; senão o gerado de antes
     function getFbp() {
+      const cookie = getCookie('_fbp');
+      if (cookie) return cookie;
       const existing = localStorage.getItem('_fbp');
       if (existing) return existing;
       const fbp = 'fb.1.' + Date.now() + '.' + Math.floor(Math.random() * 1e10);
@@ -662,6 +677,8 @@
     }
 
     function getFbc() {
+      const cookie = getCookie('_fbc');
+      if (cookie) return cookie;
       const fbclid = new URLSearchParams(window.location.search).get('fbclid');
       if (!fbclid) return '';
       return 'fb.1.' + Date.now() + '.' + fbclid;
@@ -671,34 +688,46 @@
       return '_' + Math.random().toString(36).substring(2, 11);
     }
 
+    function quandoFbq(fn) {
+      const inicio = Date.now();
+      (function tenta() {
+        if (typeof window.fbq === 'function') return fn(true);
+        if (Date.now() - inicio > 10000) return fn(false);
+        setTimeout(tenta, 100);
+      })();
+    }
+
     function sendPageViewEvent() {
       const eventID = generateEventID();
-      const fbp = getFbp();
-      const fbc = getFbc();
+      quandoFbq(function (temFbq) {
+        // Disparo do Pixel
+        if (temFbq) {
+          fbq('track', 'PageView', {}, { eventID });
+          console.log('📤 Pixel PageView enviado com eventID:', eventID);
+        } else {
+          console.warn('⚠️ fbq não carregou em 10 s; PageView só pela API:', eventID);
+        }
 
-      // Disparo do Pixel
-      fbq('track', 'PageView', {}, { eventID });
-      console.log('📤 Pixel PageView enviado com eventID:', eventID);
-
-      // Disparo da API
-      fetch('https://backend-api-zero7.vercel.app/api/send-event', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          event_name: 'PageView',
-          event_id: eventID,
-          fbp,
-          fbc,
-          email: 'anonimo@teste.com'
+        // Disparo da API
+        fetch('https://backend-api-zero7.vercel.app/api/send-event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            event_name: 'PageView',
+            event_id: eventID,
+            fbp: getFbp(),
+            fbc: getFbc()
+          })
         })
-      })
-        .then(res => res.json())
-        .then(data => console.log('📥 Resposta API Facebook:', data))
-        .catch(err => console.error('❌ Erro na chamada da API:', err));
+          .then(res => res.json())
+          .then(data => console.log('📥 Resposta API Facebook:', data))
+          .catch(err => console.error('❌ Erro na chamada da API:', err));
+      });
     }
 
     // Execute assim que a página carregar
-    window.addEventListener('DOMContentLoaded', sendPageViewEvent);
+    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', sendPageViewEvent);
+    else sendPageViewEvent();
   </script>
   <script>
     let prefix = ["https://app.4st.com.br"];
