@@ -154,6 +154,12 @@
     white-space: nowrap;
 }
 
+/* número + unidade ("75% OFF", "R$ 60 mil"), gerado por scripts/lib/cupom.mjs
+   (semQuebraNumero): não parte entre o número e a unidade */
+.planos .cupom-z7__sq {
+    white-space: nowrap;
+}
+
 /* destaque: degradê estático no texto + brilho por cima */
 .planos .cupom-z7__d {
     position: relative;

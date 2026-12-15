@@ -192,13 +192,26 @@ export function fonteDoBloco(html) {
   return m ? JSON.parse(m[1]) : null;
 }
 
+/* ---------------- número + unidade sem quebra ---------------- */
+// "75% / OFF" partido no celular (natal-do-trader-cupom, dez/2026). Ao gerar
+// o HTML, número + unidade separados por espaço ("75% OFF", "R$ 60 mil",
+// "R$ 1.247,00", "60 dias", "12 x") vão num span com white-space: nowrap
+// (.cupom-z7__sq). Só tags: o TEXTO não ganha caractere nenhum (nem NBSP),
+// então campanha.json, campanha-atual.json e o texto lido no site seguem
+// iguais. Sem espaço dentro ("12x", "75%") não há o que proteger.
+const UNIDADES = '%\\s?OFF|OFF|mil|milh(?:ão|ões)|bi|reais|dias?|horas?|h|min|meses|mês|anos?|contratos?|pontos?|vezes|x';
+const RE_NUM_UNIDADE = new RegExp(`(?:R\\$\\s)?(?<![\\p{L}\\d.,])\\d[\\d.,]*(?:\\s?(?:${UNIDADES})(?![\\p{L}\\d]))?`, 'giu');
+export function semQuebraNumero(textoEscapado) {
+  return textoEscapado.replace(RE_NUM_UNIDADE, (m) => (/\s/.test(m) ? `<span class="cupom-z7__sq">${m}</span>` : m));
+}
+
 /* ---------------- markup ---------------- */
 export function markupCupom(cupom, indent = '          ') {
   let n = 0;
   const pedaco = (p) => {
     const t = esc(p.texto);
-    if (p.tipo === 'texto') return t;
-    if (p.tipo === 'negrito') return `<b class="cupom-z7__b">${t}</b>`;
+    if (p.tipo === 'texto') return semQuebraNumero(t);
+    if (p.tipo === 'negrito') return `<b class="cupom-z7__b">${semQuebraNumero(t)}</b>`;
     n++;
     const d = `<strong class="cupom-z7__d cupom-z7__d--${n}"><span class="cupom-z7__dt">${t}</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">${t}</span></span></strong>`;
     return p.antes || p.depois ? `<span class="cupom-z7__cola">${esc(p.antes || '')}${d}${esc(p.depois || '')}</span>` : d;
@@ -208,7 +221,7 @@ export function markupCupom(cupom, indent = '          ') {
   return [
     ...(cupom.fonte ? [`${i}${fonteComentario(cupom.fonte)}`] : []),
     `${i}<div class="cupom-z7" data-cupom${estilo}>`,
-    `${i}  <p class="cupom-z7__titulo"><span class="cupom-z7__mask"><span class="cupom-z7__mi">${esc(cupom.titulo)}</span></span></p>`,
+    `${i}  <p class="cupom-z7__titulo"><span class="cupom-z7__mask"><span class="cupom-z7__mi">${semQuebraNumero(esc(cupom.titulo))}</span></span></p>`,
     `${i}  <span class="cupom-z7__filete" aria-hidden="true"><span class="cupom-z7__luz"></span></span>`,
     `${i}  <p class="cupom-z7__sub">`,
     ...cupom.linhas.map((l) => `${i}    <span class="cupom-z7__linha">${colarPontuacao(l).map(pedaco).join('')}</span>`),

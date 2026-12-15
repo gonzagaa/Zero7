@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HREF_PADRAO, hrefDaCampanha, religarTarja, trocarHrefTarja } from './lib/tarja.mjs';
-import { CUPOM_APROVADO, FUNDO_CLARO, contraste, cupomDaCampanha, fonteDoBloco, markupCupom, textoDoInfo, trocarCupom } from './lib/cupom.mjs';
+import { CUPOM_APROVADO, FUNDO_CLARO, contraste, cupomDaCampanha, fonteDoBloco, markupCupom, semQuebraNumero, textoDoInfo, trocarCupom } from './lib/cupom.mjs';
 import { ancoraDosPlanos, conferirPaginaDosPlanos } from './lib/pagina-dos-planos.mjs';
 import { arquivoInativo, conferirCampanhaAtual, gerarCampanhaAtual, serializar, textoDoSite, validarPublico, valorBRL } from './lib/campanha.mjs';
 
@@ -119,6 +119,26 @@ caso('o bloco do index.html é EXATAMENTE o gerado da fonte registrada nele (ou 
   const r = trocarCupom(lido, markupCupom(c));
   assert.equal(r.mudou, false, 'o markup entre as marcas difere do gerado — alguém editou à mão?');
   assert.equal(r.html, lido);
+});
+caso('número + unidade não parte: "75% OFF", "R$ 60 mil", "60 dias" num span nowrap, sem caractere novo no texto', () => {
+  const sq = (s) => `<span class="cupom-z7__sq">${s}</span>`;
+  assert.equal(semQuebraNumero('com 75% OFF e'), `com ${sq('75% OFF')} e`);
+  assert.equal(semQuebraNumero('até R$ 60 mil'), `até ${sq('R$ 60 mil')}`);
+  assert.equal(semQuebraNumero('de R$ 1.247,00 por'), `de ${sq('R$ 1.247,00')} por`);
+  assert.equal(semQuebraNumero('em 60 dias'), `em ${sq('60 dias')}`);
+  assert.equal(semQuebraNumero('2 milhões'), sq('2 milhões'));
+  // sem espaço não há o que proteger; número colado em palavra e palavra comum não são unidade
+  for (const s of ['12x sem juros', '75%', 'NATALZERO7 no checkout', 'PLANO 2 DE PRESENTE', '3 milhas']) assert.equal(semQuebraNumero(s), s);
+  // no markup gerado: subtítulo, negrito e título; o texto lido continua igual, sem NBSP
+  const c = cupomDaCampanha({ cupom: { titulo: '75% OFF', subtitulo: 'Escolha com 75% OFF e ganhe ==outro igual==. **R$ 60 mil** de repasse' } });
+  const m = markupCupom(c);
+  assert.ok(m.includes(`<span class="cupom-z7__mi">${sq('75% OFF')}</span>`), 'título');
+  assert.ok(m.includes(`com ${sq('75% OFF')} e ganhe`), 'subtítulo');
+  assert.ok(m.includes(`<b class="cupom-z7__b">${sq('R$ 60 mil')}</b>`), 'negrito');
+  assert.ok(!/ |&nbsp;/.test(m), 'nenhum NBSP no HTML');
+  assert.ok(textoDoSite(m).includes('Escolha com 75% OFF e ganhe outro igual'), 'o texto lido no site não muda');
+  // o campanha.json e o campanha-atual.json guardam o texto puro
+  assert.equal(fonteDoBloco(`<!-- cupom:inicio -->\n${m}\n<!-- cupom:fim -->`).subtitulo, 'Escolha com 75% OFF e ganhe ==outro igual==. **R$ 60 mil** de repasse');
 });
 caso('o cupom aprovado de nov/2026 continua válido e registra a fonte', () => {
   const c = cupomDaCampanha({ cupom: CUPOM_APROVADO });
