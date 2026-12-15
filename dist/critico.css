@@ -333,6 +333,7 @@ body:has(#home.hero--black) section#divisa .cards .borderCard.dois{transform:tra
 @media (max-width: 1079.98px){#author .autor__cnpj{display:none}}
 @media (max-width: 1079.98px){footer .logo:has(.rodape__cnpj)>p:not(.rodape__cnpj){display:none}}
 @media (min-width: 1080px){footer .rodape__cnpj{display:none}}
+.planos .cupom-z7__btn-medida{visibility:hidden}
 .planos .natal{display:none}
 .planos[data-tema=natal]>img.bg{display:none}
 @media (max-width: 767.98px){.planos[data-tema=natal] .natal__luzes span:nth-child(n+15){display:none}}

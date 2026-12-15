@@ -59,6 +59,52 @@
     });
   }
 
+  /* "Copiar" o código (dez/2026, campanha.json "cupom.codigo"; igual ao da
+     LP do Natal). navigator.clipboard e, sem ele ou recusado, seleção +
+     execCommand. Se nada copiar, o código fica SELECIONADO para a pessoa
+     copiar na mão. O rótulo vira "Copiado!" por 2 s, anunciado pelo
+     aria-live do próprio rótulo. */
+  var copiar = cupom.querySelector("[data-cupom-copiar]");
+  if (copiar) {
+    var btnCopiar = copiar.querySelector("[data-cupom-btn]");
+    var rotulo = copiar.querySelector("[data-cupom-rotulo]");
+    var codigoEl = copiar.querySelector("[data-cupom-codigo]");
+    var original = rotulo.textContent;
+    var timerCopiar = 0;
+    var selecionar = function () {
+      var sel = window.getSelection();
+      var faixa = document.createRange();
+      faixa.selectNodeContents(codigoEl);
+      sel.removeAllRanges();
+      sel.addRange(faixa);
+      return sel;
+    };
+    var porSelecao = function () {
+      var sel = selecionar();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      if (ok) sel.removeAllRanges();
+      return ok;
+    };
+    var copiou = function () {
+      clearTimeout(timerCopiar);
+      rotulo.textContent = "Copiado!";
+      btnCopiar.classList.add("ok");
+      timerCopiar = setTimeout(function () {
+        rotulo.textContent = original;
+        btnCopiar.classList.remove("ok");
+      }, 2000);
+    };
+    btnCopiar.addEventListener("click", function () {
+      var texto = codigoEl.textContent.trim();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).then(copiou, function () { if (porSelecao()) copiou(); });
+      } else if (porSelecao()) {
+        copiou();
+      }
+    });
+  }
+
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
     cupom.removeAttribute("data-anim");
     return;

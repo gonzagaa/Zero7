@@ -379,6 +379,7 @@ body:has(#home.hero--black) section#divisa .cards .borderCard.dois{transform:tra
 @media (max-width: 1079.98px){#author .autor__cnpj{display:none}}
 @media (max-width: 1079.98px){footer .logo:has(.rodape__cnpj)>p:not(.rodape__cnpj){display:none}}
 @media (min-width: 1080px){footer .rodape__cnpj{display:none}}
+.planos .cupom-z7__btn-medida{visibility:hidden}
 .planos .natal{display:none}
 .planos[data-tema=natal]>img.bg{display:none}
 @media (max-width: 767.98px){.planos[data-tema=natal] .natal__luzes span:nth-child(n+15){display:none}}
@@ -589,8 +590,8 @@ html.lenis,html.lenis body{height:auto}
 [data-aos=fade-down]{transform:translate3d(0,-100px,0)}
 [data-aos=fade-right]{transform:translate3d(-100px,0,0)}
 [data-aos=fade-up-left]{transform:translate3d(100px,100px,0)}</style>
-  <link rel="stylesheet" href="./dist/home.1d6576fa.css" media="print" onload="this.media='all';this.onload=null">
-  <noscript><link rel="stylesheet" href="./dist/home.1d6576fa.css"></noscript>
+  <link rel="stylesheet" href="./dist/home.28bb4689.css" media="print" onload="this.media='all';this.onload=null">
+  <noscript><link rel="stylesheet" href="./dist/home.28bb4689.css"></noscript>
 
   <!-- C4: preconnect para os terceiros que restam na janela inicial
        (jquery, lenis/ionicons no unpkg, gsap/countUp no cdnjs) — 1 RTT
@@ -1109,13 +1110,17 @@ html.lenis,html.lenis body{height:auto}
                entre as marcas sai de scripts/lib/cupom.mjs: troque pelo bloco
                "cupom" do campanha.json (npm run tarja), não à mão. -->
           <!-- cupom:inicio -->
-          <!-- cupom:fonte {"titulo":"PLANO 2 DE PRESENTE","subtitulo":"Escolha seu plano com 75% OFF e ganhe ==outro igual==. Use o cupom ==NATALZERO7== no checkout.","cor":"#B41931"} -->
+          <!-- cupom:fonte {"titulo":"PLANO 2 DE PRESENTE","subtitulo":"Escolha seu plano com 75% OFF e ganhe ==outro igual==.","cor":"#B41931","codigo":"NATALZERO7"} -->
           <div class="cupom-z7" data-cupom style="--cze-d1:#E4ACB4;--cze-d2:#CE6777;--cze-f0:#AF5865;--cze-f1:#CE6777;--cze-f2:#E4ACB4;--cze-glow:rgb(180 25 49 / 0.55);--cze-glow2:rgb(180 25 49 / 0.25);--czc-d1:#B41931;--czc-d2:#A6172D;--czc-f0:#7E1222;--czc-f1:#9E162B;--czc-f2:#CE6A79;--czc-glow:rgb(158 22 43 / 0.45);--czc-glow2:rgb(158 22 43 / 0.18);--cz-cor:#B41931">
             <p class="cupom-z7__titulo"><span class="cupom-z7__mask"><span class="cupom-z7__mi">PLANO 2 DE PRESENTE</span></span></p>
             <span class="cupom-z7__filete" aria-hidden="true"><span class="cupom-z7__luz"></span></span>
             <p class="cupom-z7__sub">
-              <span class="cupom-z7__linha">Escolha seu plano com <span class="cupom-z7__sq">75% OFF</span> e ganhe <span class="cupom-z7__cola"><strong class="cupom-z7__d cupom-z7__d--1"><span class="cupom-z7__dt">outro igual</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">outro igual</span></span></strong>.</span> Use o cupom <strong class="cupom-z7__d cupom-z7__d--2"><span class="cupom-z7__dt">NATALZERO7</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">NATALZERO7</span></span></strong> no checkout.</span>
+              <span class="cupom-z7__linha">Escolha seu plano com <span class="cupom-z7__sq">75% OFF</span> e ganhe <span class="cupom-z7__cola"><strong class="cupom-z7__d cupom-z7__d--1"><span class="cupom-z7__dt">outro igual</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt" data-t="outro igual"></span></span></strong>.</span></span>
             </p>
+            <div class="cupom-z7__copiar" data-cupom-copiar>
+              <span class="cupom-z7__copiar-rot">Use o cupom no checkout:</span>
+              <span class="cupom-z7__ticket"><strong class="cupom-z7__codigo" id="cupom-z7-codigo" data-cupom-codigo>NATALZERO7</strong><button type="button" class="cupom-z7__btn" aria-describedby="cupom-z7-codigo" data-cupom-btn><svg class="cupom-z7__btn-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="cupom-z7__btn-txt"><span data-cupom-rotulo aria-live="polite">Copiar</span><span class="cupom-z7__btn-medida" aria-hidden="true">Copiado!</span></span></button></span>
+            </div>
             <script>(function(c){if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)c.setAttribute('data-anim','pendente')})(document.currentScript.parentNode)</script>
           </div>
           <!-- cupom:fim -->
@@ -2273,7 +2278,7 @@ const prazosPromo = [
   <script src="./dist/script/4selet.40684e8a.js"></script>
   <script src="./dist/script/blackPlanos.a413d929.js"></script>
   <script src="./dist/script/planosAtivo.3f368f05.js"></script>
-  <script src="./dist/script/cupom.423b9b63.js"></script>
+  <script src="./dist/script/cupom.7ecc0efb.js"></script>
   <script src="./dist/script/limiteAlta.ebdcf05d.js"></script>
   <script src="./dist/script/tarjaVideo.2be72a6f.js" defer></script>
   <script src="./dist/script/sectionFaq.adee23fd.js" defer></script>

@@ -118,6 +118,9 @@ if (link.erro) aborta(link.erro, link.dica || '');
 // cupom validado aqui, antes do encode: erro de texto não pode custar minutos de vídeo
 const cupom = cupomDaCampanha(campanha);
 if (cupom && cupom.erro) aborta(cupom.erro, cupom.dica || '');
+// o código do widget "Copiar" e o que o robô lê têm que ser o mesmo
+const codigoRobo = campanha.publico && campanha.publico.cupom_codigo;
+if (cupom && cupom.codigo && codigoRobo && codigoRobo !== cupom.codigo) aborta(`"cupom.codigo" (${cupom.codigo}) diferente de "publico.cupom_codigo" (${codigoRobo})`, 'o site mostraria um código e o robô de suporte outro');
 // "planos": { "quantidade": N } liga o selo "Você leva N planos" nos cards
 const leva = levaDaCampanha(campanha);
 if (leva && leva.erro) aborta(leva.erro);

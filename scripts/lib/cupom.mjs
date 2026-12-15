@@ -5,7 +5,8 @@
 //   "cupom": {
 //     "titulo": "Evolua no seu ritmo.",
 //     "subtitulo": "==Sem prazo== para provar seu potencial\ne com ==75% OFF== em todos os planos.",
-//     "cor": "#36DCC4"            (opcional; sem ela fica a paleta Água do CSS)
+//     "cor": "#36DCC4",           (opcional; sem ela fica a paleta Água do CSS)
+//     "codigo": "NATALZERO7"      (opcional; widget "Use o cupom no checkout:" + Copiar)
 //   }
 //
 // Marcação no subtítulo: ==destaque== (cor + brilho, no máximo 2, porque o
@@ -105,8 +106,8 @@ export function cupomDaCampanha(campanha) {
   const c = campanha ? campanha.cupom : undefined;
   if (c === undefined || c === null) return null;
   if (typeof c !== 'object' || Array.isArray(c)) return { erro: '"cupom" no campanha.json tem que ser um objeto { "titulo", "subtitulo", "cor" }' };
-  const extras = Object.keys(c).filter((k) => !['titulo', 'subtitulo', 'cor', 'info'].includes(k));
-  if (extras.length) return { erro: `"cupom" com campo desconhecido: ${extras.join(', ')}`, dica: 'campos aceitos: titulo, subtitulo, cor, info' };
+  const extras = Object.keys(c).filter((k) => !['titulo', 'subtitulo', 'cor', 'info', 'codigo'].includes(k));
+  if (extras.length) return { erro: `"cupom" com campo desconhecido: ${extras.join(', ')}`, dica: 'campos aceitos: titulo, subtitulo, cor, info, codigo' };
   if (typeof c.titulo !== 'string' || !c.titulo.trim()) return { erro: '"cupom.titulo" tem que ser um texto não vazio' };
   if (/\n|\*\*|==/.test(c.titulo)) return { erro: '"cupom.titulo" é uma linha de texto puro (sem \\n, ** ou ==)' };
   if (typeof c.subtitulo !== 'string' || !c.subtitulo.trim()) return { erro: '"cupom.subtitulo" tem que ser um texto não vazio' };
@@ -124,9 +125,17 @@ export function cupomDaCampanha(campanha) {
     info = infoDoCupom(c.info);
     if (info.erro) return { erro: `"cupom.info": ${info.erro}`, dica: info.dica };
   }
-  const fonte = { titulo: c.titulo.trim(), subtitulo: c.subtitulo, ...(c.cor ? { cor: c.cor } : {}), ...(c.info ? { info: c.info } : {}) };
-  return { titulo: c.titulo.trim(), linhas: sub.linhas, cor: c.cor || null, paleta, info, fonte };
+  let codigo = null;
+  if (c.codigo !== undefined && c.codigo !== null) {
+    if (typeof c.codigo !== 'string' || !RE_CODIGO.test(c.codigo)) return { erro: `"cupom.codigo" tem que ser o código do cupom, 3 a 30 letras maiúsculas, números, - ou _ (veio ${JSON.stringify(c.codigo)})`, dica: 'ex.: "NATALZERO7"' };
+    codigo = c.codigo;
+    if (c.subtitulo.toUpperCase().includes(codigo)) return { erro: `"cupom.subtitulo" repete o código ${codigo}, que já aparece no widget de copiar`, dica: 'tire a frase do cupom do subtítulo (o widget mostra "Use o cupom no checkout: ' + codigo + '")' };
+  }
+  const fonte = { titulo: c.titulo.trim(), subtitulo: c.subtitulo, ...(c.cor ? { cor: c.cor } : {}), ...(c.info ? { info: c.info } : {}), ...(codigo ? { codigo } : {}) };
+  return { titulo: c.titulo.trim(), linhas: sub.linhas, cor: c.cor || null, paleta, info, codigo, fonte };
 }
+
+export const RE_CODIGO = /^[A-Z0-9][A-Z0-9_-]{2,29}$/;
 
 /* ---------------- "info": botão + popup que explica a campanha ----------------
    "info": { "rotulo", "titulo", "texto", "nota", "fim" } dentro de "cupom".
@@ -213,7 +222,7 @@ export function markupCupom(cupom, indent = '          ') {
     if (p.tipo === 'texto') return semQuebraNumero(t);
     if (p.tipo === 'negrito') return `<b class="cupom-z7__b">${semQuebraNumero(t)}</b>`;
     n++;
-    const d = `<strong class="cupom-z7__d cupom-z7__d--${n}"><span class="cupom-z7__dt">${t}</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">${t}</span></span></strong>`;
+    const d = `<strong class="cupom-z7__d cupom-z7__d--${n}"><span class="cupom-z7__dt">${t}</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt" data-t="${t}"></span></span></strong>`;
     return p.antes || p.depois ? `<span class="cupom-z7__cola">${esc(p.antes || '')}${d}${esc(p.depois || '')}</span>` : d;
   };
   const estilo = cupom.paleta ? ` style="${[...Object.entries(cupom.paleta.vars), ['--cz-cor', cupom.cor.toUpperCase()]].map(([k, v]) => `${k}:${v}`).join(';')}"` : '';
@@ -226,6 +235,7 @@ export function markupCupom(cupom, indent = '          ') {
     `${i}  <p class="cupom-z7__sub">`,
     ...cupom.linhas.map((l) => `${i}    <span class="cupom-z7__linha">${colarPontuacao(l).map(pedaco).join('')}</span>`),
     `${i}  </p>`,
+    ...(cupom.codigo ? markupCopiar(cupom.codigo, `${i}  `) : []),
     ...(cupom.info ? markupInfo(cupom.info, `${i}  `) : []),
     // marcado antes da primeira pintura (quem chega por /home/#plan veria o
     // cupom pronto sumir para entrar); com movimento reduzido nada fica pendente.
@@ -261,6 +271,22 @@ function markupInfo(info, i) {
     `${i}    <form method="dialog" class="cupom-info__rodape"><button type="submit" class="cupom-info__ok">Entendi</button></form>`,
     `${i}  </div>`,
     `${i}</dialog>`,
+  ];
+}
+
+/* ---------------- "codigo": copiar o cupom (dez/2026, igual ao da LP) ----------------
+   "Use o cupom no checkout:" + o código num ticket tracejado + botão "Copiar".
+   O rótulo do botão vira "Copiado!" por 2 s (aria-live); a palavra mais
+   longa fica invisível na mesma célula do grid, então a largura não muda
+   (sem shift na volta). Se o navegador recusar a cópia, o script/cupom.js
+   deixa o código selecionado para a pessoa copiar na mão. */
+const SVG_COPIAR = '<svg class="cupom-z7__btn-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+function markupCopiar(codigo, i) {
+  return [
+    `${i}<div class="cupom-z7__copiar" data-cupom-copiar>`,
+    `${i}  <span class="cupom-z7__copiar-rot">Use o cupom no checkout:</span>`,
+    `${i}  <span class="cupom-z7__ticket"><strong class="cupom-z7__codigo" id="cupom-z7-codigo" data-cupom-codigo>${esc(codigo)}</strong><button type="button" class="cupom-z7__btn" aria-describedby="cupom-z7-codigo" data-cupom-btn>${SVG_COPIAR}<span class="cupom-z7__btn-txt"><span data-cupom-rotulo aria-live="polite">Copiar</span><span class="cupom-z7__btn-medida" aria-hidden="true">Copiado!</span></span></button></span>`,
+    `${i}</div>`,
   ];
 }
 

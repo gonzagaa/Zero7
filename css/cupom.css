@@ -192,6 +192,104 @@
     color: var(--cz-brilho);
     transform: translateX(100%);
     white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* o texto do brilho vem do data-t por pseudo-elemento (dez/2026): fora do
+   DOM, ele não duplica o destaque ao copiar, na busca nem no leitor de tela */
+.planos .cupom-z7__brt::before {
+    content: attr(data-t);
+}
+
+/* ---------- copiar o cupom (campanha.json "cupom.codigo", dez/2026) ----------
+   Igual ao da LP do Natal: rótulo, ticket creme tracejado com o código em
+   vermelho escuro (8,7:1) e botão preto "Copiar" (44 px). O ticket é o mesmo
+   nos dois temas; o rótulo segue o texto do tema. Altura no HTML desde a
+   carga; "Copiar"/"Copiado!" dividem a mesma célula (largura fixa). */
+.planos .cupom-z7__copiar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.planos .cupom-z7__copiar-rot {
+    font: 700 12px/1.2 var(--tts);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--cz-texto);
+    transition: color .5s ease;
+}
+
+.planos .cupom-z7__ticket {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 52px;
+    padding: 0 4px 0 18px;
+    border: 1.5px dashed rgb(180 25 49 / .55);
+    border-radius: 12px 0;
+    background: #FFF4F1;
+}
+
+.planos .cupom-z7__codigo {
+    font: 800 22px/1 var(--tts);
+    letter-spacing: .08em;
+    color: #8E0F24;
+    -webkit-user-select: all;
+    user-select: all;
+}
+
+.planos .cupom-z7__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px 0;
+    background: #141414;
+    color: #fff;
+    font: 700 13px/1 var(--tts);
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.planos .cupom-z7__btn.ok {
+    background: #E9B949;
+    color: #141414;
+}
+
+@media (hover: hover) {
+    .planos .cupom-z7__btn:not(.ok):hover {
+        background: #333;
+    }
+}
+
+/* foco por dentro do botão: o anel fica sobre o próprio botão (branco no
+   preto, preto no dourado) e não depende do fundo do tema */
+.planos .cupom-z7__btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+}
+
+.planos .cupom-z7__btn-ico {
+    flex: none;
+}
+
+.planos .cupom-z7__btn-txt {
+    display: grid;
+}
+
+.planos .cupom-z7__btn-txt > * {
+    grid-area: 1 / 1;
+}
+
+.planos .cupom-z7__btn-medida {
+    visibility: hidden;
 }
 
 /* ---------- botão "info" (campanha.json "cupom.info", dez/2026) ----------
@@ -374,6 +472,7 @@
 }
 
 .planos .cupom-z7[data-anim="pendente"] .cupom-z7__sub,
+.planos .cupom-z7[data-anim="pendente"] .cupom-z7__copiar,
 .planos .cupom-z7[data-anim="pendente"] .cupom-z7__info {
     transform: translateY(18px);
     opacity: 0;
@@ -391,7 +490,11 @@
     animation: cz-sub .55s var(--cz-ease-out) .3s both;
 }
 
-/* o botão "info" entra logo depois do subtítulo */
+/* o "copiar" e o botão "info" entram logo depois do subtítulo */
+.planos .cupom-z7[data-anim="entrou"] .cupom-z7__copiar {
+    animation: cz-sub .55s var(--cz-ease-out) .4s both;
+}
+
 .planos .cupom-z7[data-anim="entrou"] .cupom-z7__info {
     animation: cz-sub .55s var(--cz-ease-out) .45s both;
 }
@@ -459,6 +562,7 @@
     .planos .cupom-z7[data-anim] .cupom-z7__mi,
     .planos .cupom-z7[data-anim] .cupom-z7__filete,
     .planos .cupom-z7[data-anim] .cupom-z7__sub,
+    .planos .cupom-z7[data-anim] .cupom-z7__copiar,
     .planos .cupom-z7[data-anim] .cupom-z7__info {
         animation: none !important;
         transform: none !important;
@@ -471,7 +575,9 @@
         animation: none !important;
     }
 
-    .planos .cupom-z7 {
+    .planos .cupom-z7,
+    .planos .cupom-z7__copiar-rot,
+    .planos .cupom-z7__btn {
         transition: none;
     }
 }

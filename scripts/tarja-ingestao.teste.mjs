@@ -264,6 +264,40 @@ caso('erros: campos, marcação e cor', () => {
   assert.match(markupCupom(natal), /--cz-cor:#BC2236/, 'a cor crua vai em --cz-cor (tema de Natal, claro)');
   assert.ok(/desconhecido/.test(cup({ titulo: 'T', subtitulo: 'x', link: '#a' }).erro), 'campo a mais');
 });
+caso('o brilho não duplica o destaque: texto só no data-t (pseudo-elemento), nunca no DOM', () => {
+  const m = markupCupom(cup({ titulo: 'T', subtitulo: 'ganhe ==outro igual==. Use ==NATAL & <7>== já' }));
+  assert.match(m, /<span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt" data-t="outro igual"><\/span><\/span>/);
+  assert.match(m, /data-t="NATAL &amp; &lt;7&gt;"><\/span>/, 'data-t escapado');
+  const texto = textoDoSite(m);
+  assert.equal(texto.split('outro igual').length - 1, 1, `"outro igual" uma vez só: ${texto}`);
+  assert.equal(texto.split('NATAL & <7>').length - 1, 1, 'o segundo destaque também');
+});
+caso('o index.html de hoje: nenhum destaque do cupom repetido no texto', () => {
+  const ini = lido.indexOf('<!-- cupom:inicio -->'), fim = lido.indexOf('<!-- cupom:fim -->');
+  const bloco = lido.slice(ini, fim);
+  assert.ok(!/class="cupom-z7__brt"[^>]*>[^<]/.test(bloco), 'nenhum texto dentro do __brt');
+  for (const [, t] of bloco.matchAll(/cupom-z7__dt">([^<]+)</g)) assert.equal(textoDoSite(bloco).split(t).length - 1, 1, `"${t}" duplicado`);
+});
+caso('"codigo": widget "Use o cupom no checkout:" + ticket + botão Copiar; sem ele, nada', () => {
+  const sem = markupCupom(cup({ titulo: 'T', subtitulo: 'ganhe ==outro igual==.' }));
+  assert.ok(!sem.includes('cupom-z7__copiar') && !sem.includes('data-cupom-btn'), 'sem "codigo": sem widget');
+  const c = cup({ titulo: 'T', subtitulo: 'ganhe ==outro igual==.', codigo: 'NATALZERO7' });
+  assert.ok(!c.erro, c.erro);
+  assert.equal(c.fonte.codigo, 'NATALZERO7', 'vai na fonte (o teste regenera o bloco)');
+  const m = markupCupom(c);
+  assert.match(m, /<span class="cupom-z7__copiar-rot">Use o cupom no checkout:<\/span>/);
+  assert.match(m, /<strong class="cupom-z7__codigo" id="cupom-z7-codigo" data-cupom-codigo>NATALZERO7<\/strong>/);
+  assert.match(m, /<button type="button" class="cupom-z7__btn" aria-describedby="cupom-z7-codigo" data-cupom-btn>/);
+  assert.match(m, /<span data-cupom-rotulo aria-live="polite">Copiar<\/span><span class="cupom-z7__btn-medida" aria-hidden="true">Copiado!<\/span>/);
+  assert.ok(m.indexOf('cupom-z7__sub') < m.indexOf('cupom-z7__copiar'), 'abaixo do subtítulo');
+});
+caso('"codigo": formato e subtítulo que repete o código são recusados', () => {
+  assert.match(cup({ titulo: 'T', subtitulo: 'x', codigo: 'natal' }).erro, /cupom\.codigo/, 'minúsculas');
+  assert.match(cup({ titulo: 'T', subtitulo: 'x', codigo: 'NA' }).erro, /cupom\.codigo/, 'curto');
+  assert.match(cup({ titulo: 'T', subtitulo: 'x', codigo: 'COM ESPACO' }).erro, /cupom\.codigo/, 'espaço');
+  assert.match(cup({ titulo: 'T', subtitulo: 'x', codigo: 7 }).erro, /cupom\.codigo/, 'número');
+  assert.match(cup({ titulo: 'T', subtitulo: 'Use o cupom ==NATALZERO7== no checkout.', codigo: 'NATALZERO7' }).erro, /repete o código/);
+});
 caso('troca só entre as marcas; sem as marcas, lança', () => {
   const novo = markupCupom(cup({ titulo: 'Outro', subtitulo: '==Novo== texto' }));
   const r = trocarCupom(lido, novo);
