@@ -274,11 +274,20 @@
     return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   }
 
+  // Repassa a query da página (UTMs, fbclid, promoter…) ao checkout.
+  // Idempotente (dez/2026): só acrescenta o parâmetro que o link ainda não
+  // tem. Antes concatenava "?"+query às cegas e o script/4selet.js fazia o
+  // mesmo: o link saía "…&fbclid=X?utm_source=…" e o último parâmetro
+  // chegava estragado no checkout.
   function withCurrentQueryParams(href) {
-    const params = window.location.search.substring(1);
-    if (!params) return href;
-
-    return href + (href.includes("?") ? "&" : "?") + params;
+    const atual = new URLSearchParams(window.location.search);
+    if (!atual.toString()) return href;
+    let url;
+    try { url = new URL(href, window.location.href); } catch (e) { return href; }
+    atual.forEach(function (valor, chave) {
+      if (!url.searchParams.has(chave)) url.searchParams.append(chave, valor);
+    });
+    return url.toString();
   }
 
   // inicia no modo padrão

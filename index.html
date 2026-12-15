@@ -1945,8 +1945,9 @@ html.lenis,html.lenis body{height:auto}
         event_name: 'PageView',
         event_id: window.__eventID,           // <<< MESMO ID do Pixel
         fbp,
-        fbc,
-        email: 'anonimo@teste.com'
+        fbc
+        // sem e-mail (dez/2026): não há e-mail real aqui; o anonimo@teste.com fixo
+        // juntava todos os eventos num usuário só
       })
     })
     .then(r => r.json())
@@ -2275,8 +2276,8 @@ const prazosPromo = [
   <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
   <script src="./dist/script/global.38417c2f.js"></script>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="./dist/script/4selet.40684e8a.js"></script>
-  <script src="./dist/script/blackPlanos.a413d929.js"></script>
+  <script src="./dist/script/4selet.5fe202d3.js"></script>
+  <script src="./dist/script/blackPlanos.4c1b763c.js"></script>
   <script src="./dist/script/planosAtivo.3f368f05.js"></script>
   <script src="./dist/script/cupom.7ecc0efb.js"></script>
   <script src="./dist/script/limiteAlta.ebdcf05d.js"></script>

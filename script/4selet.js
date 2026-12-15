@@ -1,9 +1,9 @@
 
-  
+
     document.querySelectorAll('a[href^="https://membros.zero7.com.br/fast-checkout/"]').forEach(link => {
         link.classList.add('link4selet');
     });
-    
+
 	document.querySelectorAll('a[href^="https://app.zero7.com.br/checkout/"]').forEach(link => {
         link.classList.add('link4selet');
     });
@@ -16,31 +16,27 @@
         link.classList.add('link4selet');
     });
 
+    // Repassa a query da página (UTMs, fbclid…) aos links de checkout.
+    // Idempotente (dez/2026): só acrescenta o parâmetro que o link ainda não
+    // tem. Antes concatenava "?"+query às cegas e o script/blackPlanos.js
+    // fazia o mesmo: o link saía "…&fbclid=X?utm_source=…" e o último
+    // parâmetro chegava estragado no checkout.
     jQuery(document).ready(function($){
-    	var sPageURL = window.location.search.substring(1), sURLVariables = sPageURL.split('&');
-    	var parametrosGet = sURLVariables.join('&');
-		var linkAtribuido = '';
-        
-        if($(".link4selet").length) {
-        	$.each($(".link4selet"), function (i, o) {
-				if($(this).prop("tagName") == 'DIV') {
-					var link = $(this).find("a").attr("href");
-					if(link.toLowerCase().indexOf("origem") >= 0) {
-						linkAtribuido = link + '&' + parametrosGet;
-					} else {
-						linkAtribuido = link + '?' + parametrosGet;
-					}
-					
-					$(this).find('a').attr("href", linkAtribuido);
-				} else if($(this).prop("tagName") == 'A') {
-					var link = $(this).attr("href");
-					if(link.toLowerCase().indexOf("origem") >= 0) {
-						linkAtribuido = link + '&' + parametrosGet;
-					} else {
-						linkAtribuido = link + '?' + parametrosGet;
-					}
-					$(this).attr("href", linkAtribuido);
-				}
-	        });
+        var atual = new URLSearchParams(window.location.search);
+        if (!atual.toString()) return;
+
+        function comQuery(href) {
+            var url;
+            try { url = new URL(href, window.location.href); } catch (e) { return href; }
+            atual.forEach(function (valor, chave) {
+                if (!url.searchParams.has(chave)) url.searchParams.append(chave, valor);
+            });
+            return url.toString();
         }
- 	});
+
+        $(".link4selet").each(function () {
+            var a = $(this).prop("tagName") == 'DIV' ? $(this).find("a") : $(this);
+            var href = a.attr("href");
+            if (href) a.attr("href", comQuery(href));
+        });
+    });
