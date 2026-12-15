@@ -621,16 +621,10 @@ html.lenis,html.lenis body{height:auto}
 
 <body id="body" class="smooth-scroll-wrapper home">
 
-  <!-- Tarja promo — DESLIGADA em 15/12/2026 (pedido do Gustavo: os planos
-       Infinity entraram antes da arte e das condições da campanha nova; a
-       comunicação do Natal saiu para não prometer reinício de 60 dias). O bloco
-       fica DENTRO do <template id="tarja-desligada">: conteúdo de template não é
-       renderizado, não baixa imagem nem vídeo e não existe para os scripts
-       (o contador sai sem #countdownPromo, o tarjaVideo.js sem o vídeo). A
-       classe activeCountdown saiu da nav junto (regra 17). Religar: o npm
-       run tarja faz sozinho (tira o <template> e volta a classe); à mão, as
-       duas coisas. Datas do contador em prazosPromo, no fim da página. -->
-  <template id="tarja-desligada">
+  <!-- Tarja promo (datas do contador em prazosPromo, no script do countdown
+       no fim da página). Desligar fora de campanha: README, "Tirar a oferta
+       do ar" — o bloco vai para um <template id="tarja-desligada"> e a nav
+       perde a classe activeCountdown (regra 17). -->
   <div data-aos="fade-down" class="tarjaImage">
 
     <div class="countdown countdown--promo" id="countdownPromo">
@@ -671,18 +665,17 @@ html.lenis,html.lenis body{height:auto}
            (regras 17 e 21). O contador só muda com --contador. -->
       <span class="tarjaMidia">
         <picture>
-          <source media="(min-width: 1080px)" srcset="./assets/tarjapopup/tarja-natal-do-trader-desk-poster.avif" width="2370" height="94">
-          <img decoding="async" width="1040" height="142" src="./assets/tarjapopup/tarja-natal-do-trader-mob-poster.avif" alt="">
+          <source media="(min-width: 1080px)" srcset="./assets/tarjapopup/tarja-natal-do-trader-cupom-desk-poster.avif" width="2370" height="94">
+          <img decoding="async" width="1040" height="142" src="./assets/tarjapopup/tarja-natal-do-trader-cupom-mob-poster.avif" alt="">
         </picture>
         <video class="tarjaVideo" muted playsinline loop preload="none" aria-hidden="true"
-          data-desk-webm="./assets/tarjapopup/tarja-natal-do-trader-desk.webm"
-          data-desk-mp4="./assets/tarjapopup/tarja-natal-do-trader-desk.mp4"
-          data-mob-webm="./assets/tarjapopup/tarja-natal-do-trader-mob.webm"
-          data-mob-mp4="./assets/tarjapopup/tarja-natal-do-trader-mob.mp4"></video>
+          data-desk-webm="./assets/tarjapopup/tarja-natal-do-trader-cupom-desk.webm"
+          data-desk-mp4="./assets/tarjapopup/tarja-natal-do-trader-cupom-desk.mp4"
+          data-mob-webm="./assets/tarjapopup/tarja-natal-do-trader-cupom-mob.webm"
+          data-mob-mp4="./assets/tarjapopup/tarja-natal-do-trader-cupom-mob.mp4"></video>
       </span>
     </a>
   </div>
-  </template>
 
   <!-- C4: a classe activeCountdown nasce NO MARKUP — campanha no ar =
        classe no HTML, como a tarja já está no HTML. O script do contador
@@ -690,7 +683,7 @@ html.lenis,html.lenis body{height:auto}
        classe, e o de ativação vira no-op. Quem desligar a campanha no HTML
        tira a tarja E esta classe. Sem isso, a classe chegava ~2,9s depois
        do primeiro paint e a nav saltava 121px (CLS medido no lote B). -->
-  <nav data-aos="fade-down" data-aos-once="true" id="navigation">
+  <nav data-aos="fade-down" data-aos-once="true" id="navigation" class="activeCountdown">
     <div class="wrapper">
 
       <a class="logo" href="#home">
@@ -1084,7 +1077,15 @@ html.lenis,html.lenis body{height:auto}
                entre as marcas sai de scripts/lib/cupom.mjs: troque pelo bloco
                "cupom" do campanha.json (npm run tarja), não à mão. -->
           <!-- cupom:inicio -->
-
+          <!-- cupom:fonte {"titulo":"PLANO 2 DE PRESENTE","subtitulo":"Escolha seu plano com 75% OFF e ganhe ==outro igual==. Use o cupom ==NATALZERO7== no checkout.","cor":"#B41931"} -->
+          <div class="cupom-z7" data-cupom style="--cze-d1:#E4ACB4;--cze-d2:#CE6777;--cze-f0:#AF5865;--cze-f1:#CE6777;--cze-f2:#E4ACB4;--cze-glow:rgb(180 25 49 / 0.55);--cze-glow2:rgb(180 25 49 / 0.25);--czc-d1:#B41931;--czc-d2:#A6172D;--czc-f0:#7E1222;--czc-f1:#9E162B;--czc-f2:#CE6A79;--czc-glow:rgb(158 22 43 / 0.45);--czc-glow2:rgb(158 22 43 / 0.18);--cz-cor:#B41931">
+            <p class="cupom-z7__titulo"><span class="cupom-z7__mask"><span class="cupom-z7__mi">PLANO 2 DE PRESENTE</span></span></p>
+            <span class="cupom-z7__filete" aria-hidden="true"><span class="cupom-z7__luz"></span></span>
+            <p class="cupom-z7__sub">
+              <span class="cupom-z7__linha">Escolha seu plano com 75% OFF e ganhe <span class="cupom-z7__cola"><strong class="cupom-z7__d cupom-z7__d--1"><span class="cupom-z7__dt">outro igual</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">outro igual</span></span></strong>.</span> Use o cupom <strong class="cupom-z7__d cupom-z7__d--2"><span class="cupom-z7__dt">NATALZERO7</span><span class="cupom-z7__br" aria-hidden="true"><span class="cupom-z7__brt">NATALZERO7</span></span></strong> no checkout.</span>
+            </p>
+            <script>(function(c){if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)c.setAttribute('data-anim','pendente')})(document.currentScript.parentNode)</script>
+          </div>
           <!-- cupom:fim -->
       </div>
 

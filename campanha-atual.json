@@ -1,8 +1,53 @@
 {
   "schema": 2,
-  "gerado_em": "2026-12-15T07:57:45-03:00",
-  "ativa": false,
-  "estado": "nenhuma campanha ativa",
-  "campanha": null,
-  "integridade": "sha256:1907d3fad567657c8c8d62690afa62f5d6c5f7f647eea8d32457cf2c6e47916c"
+  "gerado_em": "2026-12-15T09:01:06-03:00",
+  "ativa": true,
+  "estado": "campanha ativa",
+  "campanha": {
+    "slug": "natal-do-trader-cupom",
+    "nome": "Natal do Trader Zero7",
+    "prazo": {
+      "informar_ao_cliente": false,
+      "instrucao": "Não informe ao cliente o prazo da oferta."
+    },
+    "fuso": "America/Sao_Paulo",
+    "desconto_anunciado": "75% OFF",
+    "tarja": {
+      "textos": [
+        "Compre um plano e ganhe outro de presente",
+        "Use o cupom NATALZERO7"
+      ]
+    },
+    "cupom": {
+      "titulo": "PLANO 2 DE PRESENTE",
+      "subtitulo": "Escolha seu plano com 75% OFF e ganhe outro igual. Use o cupom NATALZERO7 no checkout.",
+      "codigo": "NATALZERO7"
+    },
+    "precos": {
+      "url": "/home/script/planos.json",
+      "modo": "60dias",
+      "planos": [
+        "trainee",
+        "junior",
+        "pleno",
+        "senior",
+        "expert",
+        "master",
+        "bit_trainee",
+        "bit_junior"
+      ],
+      "campo_de": "oldPrice",
+      "campo_por": "avista"
+    },
+    "condicoes": [
+      {
+        "id": "compre-um-ganhe-outro",
+        "texto": [
+          "Compre um plano e ganhe outro de presente",
+          "Use o cupom NATALZERO7"
+        ]
+      }
+    ]
+  },
+  "integridade": "sha256:65f09e0ae381756ff5a6fd3f1bdebdf9a7f6a560e003a848c1726115b86b1d0a"
 }
