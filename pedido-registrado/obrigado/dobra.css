@@ -1,0 +1,126 @@
+/* Dobra nova de obrigado (#obrigado.ob2) — dez/2026, design aprovado pelo
+   Gustavo em 16/12 (canvas "Página de obrigado · Zero7").
+
+   Abertura em check (tela cheia, só CSS) → logotipo "OBRIGADO!" desenhado
+   em SVG → textos e CTAs. Fundo preto com o símbolo "07" em contorno e uma
+   luz que segue o cursor (dobra.js grava --mx/--my).
+
+   - Tudo sob #obrigado com prefixo .ob2-. Unidades em px: a raiz do site é
+     8px até 1079 e 10px a partir de 1080 (global.css), rem aqui mudaria de
+     tamanho no meio do caminho.
+   - css/obrigado.css (do bundle do site) continua carregando: o bloco
+     "neutraliza" abaixo desliga o que dele ainda pegava na seção nova.
+   - A abertura é position: fixed POR CIMA da nav (z 100) e do botão do
+     WhatsApp (.btn-whatsapp-pulse, z 50): z-index 101. Ela é filha da
+     seção, então a seção NÃO pode criar contexto de empilhamento (sem
+     z-index, isolation, transform, filter, contain no #obrigado) nem ter
+     ancestral com transform — senão o fixed deixa de ser a tela.
+   - Com html.hw-on (Halloween) o #obrigado inteiro some, abertura junto. */
+
+#obrigado.ob2 {
+  --ob2-topo: 100px; /* nav fixa termina em 67px (raiz 8px) + respiro */
+  position: relative;
+  height: auto;
+  overflow: hidden; overflow: clip;
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column;
+  padding: var(--ob2-topo) clamp(16px, 4vw, 48px) 28px;
+  background: #020305; color: #fff;
+  box-sizing: border-box;
+}
+@media (min-width: 1080px) {
+  #obrigado.ob2 { --ob2-topo: 120px; } /* nav termina em 78px (raiz 10px) + respiro */
+}
+#obrigado.ob2 *, #obrigado.ob2 *::before, #obrigado.ob2 *::after { box-sizing: border-box; }
+
+/* neutraliza o que de css/obrigado.css ainda pegava aqui
+   (#obrigado h1 com degradê recortado no texto; #obrigado .z7-btnx com
+   margin-top de 3rem, que desalinhava o botão do link) */
+#obrigado.ob2 h1.ob2-titulo {
+  font-size: inherit; font-family: inherit; font-weight: inherit; text-transform: none;
+  background: none; -webkit-background-clip: border-box; background-clip: border-box;
+  -webkit-text-fill-color: currentColor; color: #fff;
+}
+#obrigado.ob2 .z7-btnx { margin-top: 0; }
+
+/* fundo: brilho, símbolo 07 em contorno e o mesmo símbolo aceso sob o cursor */
+#obrigado .ob2-brilho, #obrigado .ob2-fundo, #obrigado .ob2-foco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+#obrigado .ob2-brilho { background: radial-gradient(46% 38% at 50% 47%, rgba(2,60,131,.34), transparent 72%); animation: ob2-fade 1.2s ease-out 1.6s both; }
+#obrigado .ob2-fundo { animation: ob2-fade .6s ease-out 1.6s both; }
+#obrigado .ob2-fundo svg, #obrigado .ob2-foco svg { position: absolute; left: 50%; top: 56%; width: max(1080px, 108vw); max-width: none; height: auto; transform: translate(-47%, -50%); }
+#obrigado .ob2-fundo path { stroke: rgba(29,164,243,.2); stroke-width: .7; stroke-dasharray: 3600; animation: ob2-tracoW 3.2s cubic-bezier(.4,0,.2,1) 1.6s both; }
+#obrigado .ob2-foco path { stroke: #1DA4F3; stroke-width: 1.1; }
+#obrigado .ob2-foco {
+  -webkit-mask-image: radial-gradient(360px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 72%);
+          mask-image: radial-gradient(360px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 72%);
+}
+
+/* conteúdo */
+#obrigado .ob2-centro { position: relative; z-index: 1; flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0 32px; }
+#obrigado .ob2-titulo { margin: 0; width: min(920px, 100%); line-height: 0; }
+#obrigado .ob2-marca { display: block; width: 100%; height: auto; overflow: visible; }
+#obrigado .ob2-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#obrigado .ob2-sub { margin: clamp(28px, 3.4vw, 44px) 0 0; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.25; font-weight: 700; color: #fff; }
+#obrigado .ob2-texto { margin: 14px 0 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,.76); }
+#obrigado .ob2-cta { margin-top: 32px; display: flex; align-items: center; justify-content: center; gap: 14px 22px; }
+#obrigado .ob2-link { display: inline-flex; align-items: center; min-height: 48px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.86); text-decoration: underline; text-decoration-color: rgba(29,164,243,.8); text-underline-offset: 6px; }
+#obrigado .ob2-link:hover { color: #fff; }
+#obrigado .ob2-descer { position: relative; z-index: 1; align-self: center; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.7); text-decoration: none; }
+#obrigado .ob2-descer:hover { color: #fff; }
+#obrigado .ob2-descer svg { animation: ob2-bob 1.8s ease-in-out 4s infinite; }
+#obrigado :focus-visible { outline: 2px solid #7CCBFA; outline-offset: 3px; }
+
+/* entrada do conteúdo (depois da abertura) */
+#obrigado .ob2-sobe { animation: ob2-sobe .8s cubic-bezier(.2,0,0,1) both; }
+#obrigado .ob2-sub.ob2-sobe { animation-delay: 2.75s; }
+#obrigado .ob2-texto.ob2-sobe { animation-delay: 2.87s; }
+#obrigado .ob2-cta.ob2-sobe { animation-delay: 3s; }
+#obrigado .ob2-descer.ob2-sobe { animation-delay: 3.4s; }
+
+/* logotipo "OBRIGADO!": traços que se desenham. .c = traço curto */
+#obrigado .ob2-marca path { stroke-dasharray: 300; animation: ob2-tracoA 1s cubic-bezier(.65,0,.2,1) both; }
+#obrigado .ob2-marca path.c { stroke-dasharray: 140; animation-name: ob2-tracoB; animation-duration: .6s; }
+#obrigado .ob2-marca .l1 { animation-delay: 1.750s; }
+#obrigado .ob2-marca .l2 { animation-delay: 1.825s; }
+#obrigado .ob2-marca .l3 { animation-delay: 1.900s; }
+#obrigado .ob2-marca .l4 { animation-delay: 1.975s; }
+#obrigado .ob2-marca .l5 { animation-delay: 2.050s; }
+#obrigado .ob2-marca .l6 { animation-delay: 2.125s; }
+#obrigado .ob2-marca .l7 { animation-delay: 2.200s; }
+#obrigado .ob2-marca .l8 { animation-delay: 2.275s; }
+#obrigado .ob2-marca .ob2-excl { animation: ob2-excl .5s cubic-bezier(.2,0,0,1) 2.7s both; }
+
+/* abertura: check em tela cheia, por cima da nav (100) e do WhatsApp (50).
+   pointer-events: none — nunca bloqueia clique nem rolagem. */
+#obrigado .ob2-intro { position: fixed; inset: 0; z-index: 101; display: grid; place-items: center; background: #020305; pointer-events: none; animation: ob2-introSai .55s ease 1.5s both; }
+#obrigado .ob2-selo { overflow: visible; animation: ob2-seloSai .75s cubic-bezier(.7,0,.9,.5) 1.38s both; }
+#obrigado .ob2-anel { stroke-dasharray: 352; animation: ob2-tracoR .7s cubic-bezier(.65,0,.2,1) .15s both; }
+#obrigado .ob2-check { stroke-dasharray: 80; animation: ob2-tracoC .4s ease-out .72s both; }
+#obrigado .ob2-onda { transform-origin: 66px 66px; animation: ob2-onda .7s ease-out 1s both; }
+
+@keyframes ob2-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes ob2-sobe { from { opacity: 0; transform: translateY(22px) } to { opacity: 1; transform: none } }
+@keyframes ob2-tracoA { from { stroke-dashoffset: 300 } to { stroke-dashoffset: 0 } }
+@keyframes ob2-tracoB { from { stroke-dashoffset: 140 } to { stroke-dashoffset: 0 } }
+@keyframes ob2-tracoR { from { stroke-dashoffset: 352 } to { stroke-dashoffset: 0 } }
+@keyframes ob2-tracoC { from { stroke-dashoffset: 80 } to { stroke-dashoffset: 0 } }
+@keyframes ob2-tracoW { from { stroke-dashoffset: 3600 } to { stroke-dashoffset: 0 } }
+@keyframes ob2-excl { from { opacity: 0; transform: translate(-14px, 30px) } to { opacity: 1; transform: none } }
+@keyframes ob2-onda { from { transform: scale(1); opacity: .85 } to { transform: scale(2.1); opacity: 0 } }
+@keyframes ob2-seloSai { to { transform: scale(10); opacity: 0 } }
+@keyframes ob2-introSai { to { opacity: 0; visibility: hidden } }
+@keyframes ob2-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(5px) } }
+
+@media (max-width: 860px) { #obrigado .ob2-cta { flex-direction: column; } }
+
+/* celular: o botão flutuante do WhatsApp (.btn-whatsapp-pulse, fixo, 70px
+   a 20px do canto) cobria a seta do "Dúvidas?" em 360 e 390. O link sobe
+   acima dele (90px do pé da tela + respiro). Desvio da referência, que não
+   tem o botão flutuante. */
+@media (max-width: 600px) { #obrigado.ob2 { padding-bottom: 100px; } }
+
+/* sem movimento: nada de abertura, tudo já no estado final */
+@media (prefers-reduced-motion: reduce) {
+  #obrigado .ob2-intro { display: none; }
+  #obrigado.ob2 *, #obrigado.ob2 *::before, #obrigado.ob2 *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+}

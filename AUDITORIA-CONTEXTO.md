@@ -2836,3 +2836,20 @@ justamente o que a NCS não foi desenhada para fazer.
     (.bf-horizonte/.bf-selo e body:has(#home.hero--black) …). Nada disso é
     usado pelo popup do desafio (cupom.css + cupom.js + <dialog>). Remover
     mexe no bundle e no crítico: rodada própria, com retrato e fouc.
+
+31. **A dobra de obrigado é a #obrigado.ob2** (dez/2026, design aprovado
+    pelo Gustavo em 16/12). Nas 9 páginas de pedido-registrado/, a
+    `<section id="obrigado" class="ob2">` é igual em todas: abertura em
+    check (tela cheia, só CSS, ~2 s), logotipo "OBRIGADO!" desenhado em SVG
+    (não mexer em nenhum `d`/`transform`/`points`/viewBox), textos, o
+    `.z7-btnx` da Área do Trader e o link da comunidade. CSS e JS moram em
+    `pedido-registrado/obrigado/dobra.css` e `dobra.js`, soltos e com `?v=`
+    PRÓPRIO (ob2-…): mudou, gire só esse `?v=` nas 9 páginas — não o do
+    site. O único JS é a luz que segue o cursor (--mx/--my). A abertura
+    (`.ob2-intro`) é `position: fixed`, z-index 101, POR CIMA da nav (100)
+    e do WhatsApp flutuante (50), com pointer-events: none — por isso a
+    seção não pode criar contexto de empilhamento (sem z-index, isolation,
+    transform, filter ou contain nela ou num ancestral). Com html.hw-on
+    (Halloween) a seção inteira some, abertura junto. css/obrigado.css
+    continua carregando e o dobra.css o neutraliza; as regras antigas que
+    ficaram mortas estão em medidas/pagina-obrigado.md.
