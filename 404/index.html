@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#020305">
+  <!--
+    Página 404 do domínio (regra 32). O servidor a exibe em QUALQUER
+    endereço inexistente (ErrorDocument no .htaccess da raiz, fora deste
+    repo), então TODO caminho aqui é absoluto (/home/…): nada de ./ ou ../.
+    Sem rastreamento nenhum (decisão do Gustavo): sem GTM, Pixel, Hotjar,
+    RD, Zendesk, Merlin nem o script de parâmetros.
+    O build preenche os marcadores build:css, build:nav e build:rodape (CSS
+    da home com hash, faces completas, nav e rodapé copiados do index.html,
+    com caminhos /home/). A dobra (#erro404) e o resto são à mão; o CSS e o
+    JS dela são soltos, com ?v= próprio (e4-…).
+  -->
+  <title>Página não encontrada | Zero7</title>
+  <meta name="robots" content="noindex">
+  <link rel="shortcut icon" href="/home/assets/favicon zero7.webp" type="image/x-icon">
+
+  <!-- build:css -->
+  <link rel="preload" href="/home/css/fonts/TT%20Fors%20Trial%20Regular.sub.woff2?v=v96-30dias-nov24" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/home/dist/home.8605e690.css">
+  <style id="fontes-404">@font-face { font-family: 'NCS Radhiumz'; font-style: normal; font-weight: 400; font-display: swap; src: url("/home/css/fonts/NCS%20Radhiumz.sub.woff2?v=v96-30dias-nov24") format("woff2"); /* subconjunto (B3): Basic Latin + Latin-1 + Latin Ext-A + General Punctuation + a seta dos CTAs e o >=. Gerado por scripts/fontes.mjs; mudou a fonte, regenera. O original fica ao lado, fora do carregamento. */ unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+2000-206F, U+2192, U+2265; }
+@font-face { font-family: 'TT Fors Trial'; font-style: normal; font-weight: 300; font-display: swap; src: url("/home/css/fonts/TT%20Fors%20Trial%20Light.sub.woff2?v=v96-30dias-nov24") format("woff2"); /* subconjunto (B3): Basic Latin + Latin-1 + Latin Ext-A + General Punctuation + a seta dos CTAs e o >=. Gerado por scripts/fontes.mjs; mudou a fonte, regenera. O original fica ao lado, fora do carregamento. */ unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+2000-206F, U+2192, U+2265; }
+@font-face { font-family: 'TT Fors Trial'; font-style: normal; font-weight: 400; font-display: swap; src: url("/home/css/fonts/TT%20Fors%20Trial%20Regular.sub.woff2?v=v96-30dias-nov24") format("woff2"); /* subconjunto (B3): Basic Latin + Latin-1 + Latin Ext-A + General Punctuation + a seta dos CTAs e o >=. Gerado por scripts/fontes.mjs; mudou a fonte, regenera. O original fica ao lado, fora do carregamento. */ unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+2000-206F, U+2192, U+2265; }
+@font-face { font-family: 'TT Fors Trial'; font-style: normal; font-weight: 500; font-display: swap; src: url("/home/css/fonts/TT%20Fors%20Trial%20Medium.sub.woff2?v=v96-30dias-nov24") format("woff2"); /* subconjunto (B3): Basic Latin + Latin-1 + Latin Ext-A + General Punctuation + a seta dos CTAs e o >=. Gerado por scripts/fontes.mjs; mudou a fonte, regenera. O original fica ao lado, fora do carregamento. */ unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+2000-206F, U+2192, U+2265; }
+@font-face { font-family: 'TT Fors Trial'; font-style: normal; font-weight: 600; font-display: swap; src: url("/home/css/fonts/TT%20Fors%20Trial%20DemiBold.sub.woff2?v=v96-30dias-nov24") format("woff2"); /* subconjunto (B3): Basic Latin + Latin-1 + Latin Ext-A + General Punctuation + a seta dos CTAs e o >=. Gerado por scripts/fontes.mjs; mudou a fonte, regenera. O original fica ao lado, fora do carregamento. */ unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+2000-206F, U+2192, U+2265; }
+@font-face { font-family: 'TT Fors Trial'; font-style: normal; font-weight: 700; font-display: swap; src: url("/home/css/fonts/TT%20Fors%20Trial%20Bold.sub.woff2?v=v96-30dias-nov24") format("woff2"); /* subconjunto (B3): Basic Latin + Latin-1 + Latin Ext-A + General Punctuation + a seta dos CTAs e o >=. Gerado por scripts/fontes.mjs; mudou a fonte, regenera. O original fica ao lado, fora do carregamento. */ unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+2000-206F, U+2192, U+2265; }
+@font-face { font-family: 'TT Fors Trial'; font-style: normal; font-weight: 800; font-display: swap; src: url("/home/css/fonts/TT%20Fors%20Trial%20ExtraBold.sub.woff2?v=v96-30dias-nov24") format("woff2"); /* subconjunto (B3): Basic Latin + Latin-1 + Latin Ext-A + General Punctuation + a seta dos CTAs e o >=. Gerado por scripts/fontes.mjs; mudou a fonte, regenera. O original fica ao lado, fora do carregamento. */ unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+2000-206F, U+2192, U+2265; }</style>
+  <!-- /build:css -->
+  <link rel="stylesheet" href="/home/404/dobra.css?v=e4-dez26a">
+  <script src="/home/404/dobra.js?v=e4-dez26a" defer></script>
+</head>
+
+<body id="body">
+
+  <!-- build:nav -->
+  <nav id="navigation" class="scroll">
+    <div class="wrapper">
+
+      <a class="logo" href="/home/">
+        <img width="176" height="55"  src="/home/assets/logo zero7.svg" alt="Zero7 Tesouraria">
+        <img class="logo__icone" width="22" height="12" src="/home/assets/logo-icon.svg" alt="Zero7 Tesouraria">
+      </a>
+
+      <div class="menu">
+
+        <ul>
+          <li><a onclick="closeMenu()" href="/home/">Home</a></li>
+          <li><a onclick="closeMenu()" href="https://blog.zero7.com.br/">Blog</a></li>
+          <li><a onclick="closeMenu()" href="/home/#plan">Planos</a></li>
+          <li><a onclick="closeMenu()" href="https://zero7.com.br/regulamento/">Regulamento</a>
+          </li>
+
+          <div class="buttons" role="listitem">
+            <a onclick="closeMenu()" target="_blank" rel="noopener noreferrer"
+              href="https://chat.whatsapp.com/G9ma9v4zI77BBvvhdswF2r" id="navButtonComunidade"
+              class="z7-btnx z7-btnx--nav z7-btnx--wpp btn btn--nav btn--primaria btn--wpp" role="button"
+              aria-label="Entrar na comunidade do WhatsApp">
+              <span class="z7-btnx__bg btn__bg" aria-hidden="true"></span>
+              <span class="z7-btnx__shine btn__shine" aria-hidden="true"></span>
+              <span class="z7-btnx__label btn__label">Comunidade</span>
+              <span class="z7-btnx__cap btn__cap" aria-hidden="true">
+                <ion-icon name="logo-whatsapp"></ion-icon>
+              </span>
+            </a>
+
+            <a onclick="closeMenu()" target="_blank" rel="noopener noreferrer"
+              href="https://app.zero7.com.br/login" id="navButton" class="z7-btnx z7-btnx--nav btn btn--nav btn--primaria" role="button"
+              aria-label="Acessar a Área do Trader">
+              <span class="z7-btnx__bg btn__bg" aria-hidden="true"></span>
+              <span class="z7-btnx__shine btn__shine" aria-hidden="true"></span>
+              <span class="z7-btnx__label btn__label">Área do Trader</span>
+              <span class="z7-btnx__cap btn__cap" aria-hidden="true">
+                <span class="z7-btnx__arrow btn__arrow">→</span>
+              </span>
+            </a>
+          </div>
+        </ul>
+
+
+      </div>
+
+      <button aria-expanded="false" aria-label="Abrir menu" onclick="openMenu()" class="open-menu btn btn--md btn--texto btn--icone">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFAF1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 6h16" />
+          <path d="M4 12h16" />
+          <path d="M4 18h16" />
+        </svg>
+      </button>
+      <button aria-expanded="true" aria-label="Fechar menu" onclick="closeMenu()" class="close-menu btn btn--md btn--texto btn--icone">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFAF1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="M6 6l12 12" />
+        </svg>
+      </button>
+
+    </div>
+  </nav>
+  <!-- /build:nav -->
+
+  <main>
+    <section id="erro404" class="e4">
+
+      <div class="e4-brilho" aria-hidden="true"></div>
+      <div class="e4-fundo" aria-hidden="true">
+        <svg viewBox="-4 -4 599 335" fill="none"><path id="e4-07" d="M539.25 0H166.84V0.0400009C165.91 0.0200009 164.99 0 164.06 0C73.4501 0 0 73.04 0 163.14C0 253.24 73.4501 326.28 164.06 326.28C164.21 326.28 164.35 326.28 164.5 326.28C164.65 326.28 164.79 326.28 164.94 326.28C203.06 326.28 239.06 313.21 267.74 291.39C282.77 279.96 295.8 266.12 306.06 250.51C306.78 249.41 359.43 163.14 359.43 163.14H275.33C275.33 163.14 243.36 218.57 235.34 227.19C217.8 246.05 192.86 258.06 164.98 258.07V258.05C164.82 258.05 164.66 258.05 164.49 258.06C164.33 258.06 164.17 258.05 164 258.05V258.07C111.29 258.05 68.57 215.55 68.57 163.14C68.57 110.73 111.22 68.3 163.87 68.21H167.05L498.35 68.6L344.63 326.28H428.34L590.02 56.32V0.0100021H539.22L539.25 0Z"/></svg>
+      </div>
+      <div class="e4-foco" aria-hidden="true">
+        <svg viewBox="-4 -4 599 335" fill="none"><use href="#e4-07"/></svg>
+      </div>
+
+      <div class="e4-centro">
+        <h1 class="e4-titulo">
+          <span class="e4-so-leitor">Erro 404</span>
+          <svg class="e4-marca" viewBox="-2 -12 342.00 124" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="e4-corte"><rect x="0" y="0" width="338.00" height="100"/></clipPath>
+              <linearGradient id="e4-grad" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#1DA4F3"/><stop offset="1" stop-color="#023C83"/></linearGradient>
+            </defs>
+            <g clip-path="url(#e4-corte)" fill="none" stroke="#fff" stroke-width="21" stroke-linejoin="miter" stroke-miterlimit="10">
+              <path class="l1 c" transform="translate(0.00 0)" d="M66,0 V100"/>
+              <path class="l1" transform="translate(0.00 0)" d="M66,-8 L12,70 H104"/>
+              <path class="l2" transform="translate(119.00 0)" d="M50,10.5 A39.5,39.5 0 1 1 49.99,10.5 Z"/>
+              <path class="l3 c" transform="translate(234.00 0)" d="M66,0 V100"/>
+              <path class="l3" transform="translate(234.00 0)" d="M66,-8 L12,70 H104"/>
+            </g>
+            <polygon class="e4-barra" fill="url(#e4-grad)" points="131.00,110.00 148.00,110.00 207.00,-10.00 190.00,-10.00"/>
+          </svg>
+        </h1>
+
+        <p class="e4-sub e4-sobe">Página não encontrada.</p>
+        <p class="e4-texto e4-sobe">O endereço que você tentou acessar não existe ou mudou de lugar. Volte para a home ou conheça os planos da Zero7.</p>
+
+        <div class="e4-cta e4-sobe">
+          <a class="z7-btnx" href="/home/">
+            <span class="z7-btnx__bg" aria-hidden="true"></span>
+            <span class="z7-btnx__shine" aria-hidden="true"></span>
+            <span class="z7-btnx__label">Ir para a home</span>
+            <span class="z7-btnx__cap" aria-hidden="true">
+              <span class="z7-btnx__arrow">→</span>
+            </span>
+          </a>
+          <a class="btn btn--md btn--secundaria" href="/home/#plan">Ver planos</a>
+        </div>
+      </div>
+
+      <div class="e4-intro" aria-hidden="true">
+        <svg class="e4-selo" width="132" height="132" viewBox="0 0 132 132" fill="none">
+          <defs><linearGradient id="e4-grad-selo" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#1DA4F3"/><stop offset="1" stop-color="#023C83"/></linearGradient></defs>
+          <circle class="e4-anel" cx="66" cy="66" r="56" stroke="url(#e4-grad-selo)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 66 66)"/>
+          <circle class="e4-olho" cx="47" cy="55" r="6.5" fill="#fff"/>
+          <circle class="e4-olho d" cx="85" cy="55" r="6.5" fill="#fff"/>
+          <path class="e4-boca" d="M45 90Q66 70 87 90" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+          <path class="e4-lagrima" d="M47 68c3 5 5.5 7.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-3 2.5-5.500 5.500-10.500z" fill="#7CCBFA"/>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <!-- build:rodape -->
+  <footer id="footer">
+    <div class="wrapper">
+      <div class="content">
+        <div class="logo">
+          <img width="176" height="55" class="logo" src="/home/assets/logo zero7.svg" alt="">
+          <p class="rodape__cnpj">Zero7 Tesouraria LTDA | CNPJ: 49.452.697/0001-20</p>
+          <p>Av. Dep. Jamel Cecílio, nº 2929 - Jardim Goiás, Goiânia - GO, 74810-240</p>
+          <p>Segunda a sexta-feira, 8h às 18h</p>
+          <div id="ra-verified-seal">
+            <!-- C3: o selo custava 91KB de Google Fonts (Inter Tight + Open Sans,
+                 puxados pelo styles.css do raichu) + o bundle, tudo na
+                 janela inicial de quem nunca chega ao rodapé. O script
+                 agora entra quando o selo se APROXIMA (IO, 600px de
+                 folga), injetado com o MESMO id e data-* — o bundle do RA
+                 lê a própria tag por id. Sem IO, injeta direto (selo >
+                 performance nesse navegador). Markup da div intocado. -->
+            <script>
+              (function () {
+                var alvo = document.getElementById('ra-verified-seal');
+                var entrou = false;
+                function injetar() {
+                  if (entrou) return;
+                  entrou = true;
+                  var s = document.createElement('script');
+                  s.type = 'text/javascript';
+                  s.id = 'ra-embed-verified-seal';
+                  s.src = 'https://s3.amazonaws.com/raichu-beta/ra-verified/bundle.js';
+                  s.setAttribute('data-id', 'WDRYanlCUWlyT0xFUTFZeDp6ZXJvNy10ZXNvdXJhcmlh');
+                  s.setAttribute('data-target', 'ra-verified-seal');
+                  s.setAttribute('data-model', '2');
+                  alvo.appendChild(s);
+                }
+                if (!alvo) return;
+                if (!('IntersectionObserver' in window)) { injetar(); return; }
+                var obs = new IntersectionObserver(function (es) {
+                  if (es.some(function (e) { return e.isIntersecting; })) { obs.disconnect(); injetar(); }
+                }, { rootMargin: '600px 0px 600px 0px' });
+                obs.observe(alvo);
+              })();
+            </script>
+          </div>
+        </div>
+
+        <div class="navigation">
+          <h3>Navegação</h3>
+
+          <p><a href="/home/">Home</a></p>
+          <p><a href="https://blog.zero7.com.br/">Blog</a></p>
+          <p><a href="/home/#plan">Planos</a></p>
+          <p><a href="https://zero7.com.br/regulamento/">Regulamento</a></p>
+          <p><a href="https://zero7.com.br/quem-somos/">Quem Somos</a></p>
+          <p><a target="_blank" rel="noopener" href="https://app.zero7.com.br/login">Área do Trader</a></p>
+        </div>
+
+        <div class="contato">
+          <h3>Suporte</h3>
+          <p>suporte@zero7.com.br</p>
+        </div>
+
+        <div class="redes-sociais">
+          <h3>Social</h3>
+          <div class="icons">
+            <a aria-label="Zero7 no Instagram" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/zero7tesouraria/"><ion-icon
+                name="logo-instagram" aria-hidden="true"></ion-icon></a>
+            <a aria-label="Zero7 no TikTok" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@zero7_mesa"><ion-icon name="logo-tiktok" aria-hidden="true"></ion-icon></a>
+            <a aria-label="Zero7 no Facebook" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/zero7tesouraria"><ion-icon
+                name="logo-facebook" aria-hidden="true"></ion-icon></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <section id="pagamento">
+    <div class="wrapper">
+      <div class="content">
+        <p>Formas de Pagamento</p>
+        <img width="150" height="76" src="/home/assets/pagamento/1.avif" alt="">
+        <img width="150" height="76" src="/home/assets/pagamento/2.avif" alt="">
+        <img width="150" height="76" src="/home/assets/pagamento/3.avif" alt="">
+        <img width="150" height="76" src="/home/assets/pagamento/4.avif" alt="">
+        <img width="150" height="76" src="/home/assets/pagamento/5.avif" alt="">
+        <img width="150" height="76" src="/home/assets/pagamento/6.avif" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section id="author">
+    <div class="wrapper">
+      <div class="content">
+        <p>© <span class="js-ano">2025</span> | Todos os direitos reservados.</p>
+        <p><a href="https://zero7.com.br/politica-de-privacidade/">Política de Privacidade</a></p>
+        <p><a href="https://zero7.com.br/home/politica-de-privacidade/#politica-03-como-usamos-cookies">Cookie</a></p>
+        <p><a href="https://zero7.com.br/regulamento/">Políticas de Uso</a></p>
+        <p class="autor__cnpj">Zero7 Tesouraria LTDA | CNPJ: 49.452.697/0001-20</p>
+      </div>
+
+      <p class="disclaimer">Todas as informações aqui apresentadas são destinadas exclusivamente a fins educacionais
+        sobre trading nos mercados financeiros. Elas não constituem recomendação de investimento, análise de
+        oportunidade ou orientação para negócios relacionados à negociação de instrumentos financeiros. A Zero7 oferece
+        apenas serviços de trading simulado e ferramentas educacionais para traders. As informações contidas neste site
+        não se destinam a residentes de países ou jurisdições onde tal distribuição ou uso contrarie as leis ou
+        regulamentos locais. A Zero7 não atua como corretora e não aceita depósitos. A solução técnica para plataformas
+        e a fonte de dados são fornecidas por terceiros.</p>
+    </div>
+  </section>
+  <!-- /build:rodape -->
+
+  <!-- ícones da nav (WhatsApp) e do rodapé (redes): os mesmos da home -->
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+  <!-- menu do celular: o espelho do global.js que as secundárias já usam -->
+  <script src="/home/dist/script/regulamento.94827c65.js" defer></script>
+</body>
+
+</html>

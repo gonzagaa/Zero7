@@ -1,0 +1,93 @@
+/* /home/404/dobra.css — dobra #erro404 da página 404 (regra 32).
+   Veio de handoff/pagina-404/referencia.html. Tudo em px (a raiz do site
+   é 8px/10px, não 16px). Classes .e4-* sempre sob #erro404.
+   A abertura (.e4-intro) é fixed, z-index 101: acima da nav (100) e do
+   .menu-scrim (99). Por isso a seção NÃO cria contexto de empilhamento
+   (sem z-index, isolation, transform, filter ou contain nela).
+   Mudou este arquivo: gire o ?v= (e4-…) no 404/index.html. */
+
+body:has(#erro404) { background: #020305; }
+
+#erro404.e4 {
+  --e4-topo: 100px;               /* nav fixa termina em ~67px (<1080) */
+  position: relative;
+  overflow: hidden; overflow: clip;
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column;
+  padding: var(--e4-topo) clamp(16px, 4vw, 48px) 28px;
+  background: #020305; color: #fff;
+  box-sizing: border-box;
+}
+@media (min-width: 1080px) {
+  #erro404.e4 { --e4-topo: 120px; } /* nav termina em ~78px (≥1080) */
+}
+#erro404.e4 *, #erro404.e4 *::before, #erro404.e4 *::after { box-sizing: border-box; }
+
+/* fundo: brilho, símbolo 07 em contorno e o mesmo símbolo aceso sob o cursor */
+#erro404 .e4-brilho, #erro404 .e4-fundo, #erro404 .e4-foco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+#erro404 .e4-brilho { background: radial-gradient(46% 38% at 50% 47%, rgba(2,60,131,.34), transparent 72%); animation: e4-fade 1.2s ease-out 2.17s both; }
+#erro404 .e4-fundo { animation: e4-fade .6s ease-out 2.17s both; }
+#erro404 .e4-fundo svg, #erro404 .e4-foco svg { position: absolute; left: 50%; top: 56%; width: max(1080px, 108vw); max-width: none; height: auto; transform: translate(-47%, -50%); }
+#erro404 .e4-fundo path { stroke: rgba(29,164,243,.2); stroke-width: .7; stroke-dasharray: 3600; animation: e4-tracoW 3.2s cubic-bezier(.4,0,.2,1) 2.17s both; }
+#erro404 .e4-foco path { stroke: #1DA4F3; stroke-width: 1.1; }
+#erro404 .e4-foco {
+  -webkit-mask-image: radial-gradient(360px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 72%);
+          mask-image: radial-gradient(360px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 72%);
+}
+
+/* conteúdo */
+#erro404 .e4-centro { position: relative; z-index: 1; flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0 32px; }
+#erro404 .e4-titulo { margin: 0; width: min(500px, 82%); line-height: 0; font-size: inherit; }
+#erro404 .e4-marca { display: block; width: 100%; height: auto; max-width: none; overflow: visible; }
+#erro404 .e4-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#erro404 .e4-sub { margin: clamp(28px, 3.4vw, 44px) 0 0; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.25; font-weight: 700; color: #fff; }
+#erro404 .e4-texto { margin: 14px 0 0; max-width: 560px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,.76); }
+#erro404 .e4-cta { margin-top: 32px; display: flex; align-items: center; justify-content: center; gap: 14px 22px; }
+#erro404 .e4-cta .z7-btnx { margin: 0; }
+#erro404 .e4-cta a.btn { text-decoration: none; }
+#erro404 :focus-visible { outline: 2px solid #7CCBFA; outline-offset: 3px; }
+
+/* entrada do conteúdo (depois da abertura) */
+#erro404 .e4-sobe { animation: e4-sobe .8s cubic-bezier(.2,0,0,1) both; }
+#erro404 .e4-sub.e4-sobe { animation-delay: 3.07s; }
+#erro404 .e4-texto.e4-sobe { animation-delay: 3.19s; }
+#erro404 .e4-cta.e4-sobe { animation-delay: 3.32s; }
+
+/* "404": traços que se desenham. .c = traço curto */
+#erro404 .e4-marca path { stroke-dasharray: 300; animation: e4-tracoA 1s cubic-bezier(.65,0,.2,1) both; }
+#erro404 .e4-marca path.c { stroke-dasharray: 140; animation-name: e4-tracoB; animation-duration: .6s; }
+#erro404 .e4-marca .l1 { animation-delay: 2.32s; }
+#erro404 .e4-marca .l2 { animation-delay: 2.395s; }
+#erro404 .e4-marca .l3 { animation-delay: 2.47s; }
+#erro404 .e4-marca .e4-barra { animation: e4-excl .5s cubic-bezier(.2,0,0,1) 2.92s both; }
+
+/* abertura: carinha triste em tela cheia, por cima da nav */
+#erro404 .e4-intro { position: fixed; inset: 0; z-index: 101; display: grid; place-items: center; background: #020305; pointer-events: none; animation: e4-introSai .55s ease 2.07s both; }
+#erro404 .e4-selo { overflow: visible; max-width: none; animation: e4-seloSai .75s cubic-bezier(.7,0,.9,.5) 1.95s both; }
+#erro404 .e4-anel { stroke-dasharray: 352; animation: e4-tracoR .7s cubic-bezier(.65,0,.2,1) .15s both; }
+#erro404 .e4-olho { transform-box: fill-box; transform-origin: center; animation: e4-olho .3s cubic-bezier(.3,1.6,.5,1) .78s both, e4-pisca .28s ease-in-out 1.42s 1; }
+#erro404 .e4-olho.d { animation-delay: .87s, 1.42s; }
+#erro404 .e4-boca { stroke-dasharray: 52; animation: e4-tracoM .34s ease-out 1.03s both; }
+#erro404 .e4-lagrima { transform-box: fill-box; transform-origin: center; animation: e4-lagrima .62s ease-in 1.5s both; }
+
+@keyframes e4-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes e4-sobe { from { opacity: 0; transform: translateY(22px) } to { opacity: 1; transform: none } }
+@keyframes e4-tracoA { from { stroke-dashoffset: 300 } to { stroke-dashoffset: 0 } }
+@keyframes e4-tracoB { from { stroke-dashoffset: 140 } to { stroke-dashoffset: 0 } }
+@keyframes e4-tracoR { from { stroke-dashoffset: 352 } to { stroke-dashoffset: 0 } }
+@keyframes e4-tracoM { from { stroke-dashoffset: 52 } to { stroke-dashoffset: 0 } }
+@keyframes e4-tracoW { from { stroke-dashoffset: 3600 } to { stroke-dashoffset: 0 } }
+@keyframes e4-excl { from { opacity: 0; transform: translate(-14px, 30px) } to { opacity: 1; transform: none } }
+@keyframes e4-olho { from { transform: scale(0) } to { transform: scale(1) } }
+@keyframes e4-pisca { 0%, 100% { transform: scaleY(1) } 50% { transform: scaleY(.1) } }
+@keyframes e4-lagrima { 0% { opacity: 0; transform: translateY(0) scale(.4) } 22% { opacity: 1; transform: translateY(5px) scale(1) } 100% { opacity: 0; transform: translateY(38px) scale(1) } }
+@keyframes e4-seloSai { to { transform: scale(10); opacity: 0 } }
+@keyframes e4-introSai { to { opacity: 0; visibility: hidden } }
+
+@media (max-width: 860px) { #erro404 .e4-cta { flex-direction: column; } }
+
+/* sem movimento: nada de abertura, tudo já no estado final */
+@media (prefers-reduced-motion: reduce) {
+  #erro404 .e4-intro { display: none; }
+  #erro404.e4 *, #erro404.e4 *::before, #erro404.e4 *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+}

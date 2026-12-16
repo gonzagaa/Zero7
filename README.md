@@ -294,6 +294,16 @@ nas páginas de obrigado o build copia da home a nav, o `#contato` e o
 rodapé (marcadores `<!-- build:x -->`, regra 28): mudou esses blocos na
 home, commite também `pedido-registrado/`.
 
+A **página 404 do domínio** (`404/index.html`, servida em `/home/404/` e,
+pelo `ErrorDocument` do `.htaccess` da RAIZ — fora deste repo —, em
+qualquer endereço que não existe) também passa pelo build: ele preenche o
+CSS da home (com hash), a nav e o rodapé com caminhos ABSOLUTOS (`/home/…`),
+porque a página aparece em qualquer profundidade de URL, e lança se achar
+caminho relativo ou rastreamento (regra 32). A dobra é solta:
+`404/dobra.css` e `404/dobra.js` com `?v=` próprio (`e4-…`). Mudou nav ou
+rodapé da home: commite também `404/`. Sem GTM, Pixel, Hotjar, RD, Zendesk
+nem Merlin, por decisão; `noindex`, fora do sitemap e do llms.txt.
+
 O CSS crítico (acima da dobra, extraído nas duas viewports do protocolo por
 `scripts/critico.mjs`) vai inline no `<head>`; o bundle completo carrega com
 `preload` + `onload` e `<noscript>` de reserva. O `critico.css` é commitado

@@ -1,4 +1,14 @@
 {
+ "404": {
+  "pasta": "404",
+  "css": "dist/home.8605e690.css",
+  "js": {
+   "script/regulamento.js": "dist/script/regulamento.94827c65.js"
+  },
+  "preload": [
+   "/home/css/fonts/TT%20Fors%20Trial%20Regular.sub.woff2?v=v96-30dias-nov24"
+  ]
+ },
  "gerado_por": "scripts/build.mjs",
  "fontes": {
   "css (36 arquivos)": "dist/home.8605e690.css",

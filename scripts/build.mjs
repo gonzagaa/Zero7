@@ -20,8 +20,9 @@
 //         (regulamento/ e politica-de-privacidade/) são montadas pelos
 //         marcadores (ver construirSecundarias, regra 27); nas páginas de obrigado
 //         (pedido-registrado/*) o build só preenche nav, contato e rodapé
-//         com os da home (ver construirObrigado, regra 28); cert/ fica
-//         como está.
+//         com os da home (ver construirObrigado, regra 28); a 404/ recebe
+//         CSS, nav e rodapé com caminhos ABSOLUTOS (ver construir404, regra
+//         32); cert/ fica como está.
 import { transform } from 'esbuild';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -215,9 +216,10 @@ async function construir() {
   fs.writeFileSync(path.join(RAIZ, 'index.html'), html);
   const secundarias = await construirSecundarias({ manifest, nomeCssHome: nomeCss, facesCompletas, htmlHome: html });
   const obrigado = construirObrigado({ htmlHome: html });
+  const pag404 = await construir404({ manifest, nomeCssHome: nomeCss, facesCompletas, htmlHome: html });
 
   fs.writeFileSync(path.join(DIST, 'manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
-  console.log(`build ok: ${nomeCss} + ${tagsJs.length} js${secundarias.map((s) => ` | ${s}`).join('')}${obrigado ? ` | obrigado: ${obrigado}` : ''}`);
+  console.log(`build ok: ${nomeCss} + ${tagsJs.length} js${secundarias.map((s) => ` | ${s}`).join('')}${obrigado ? ` | obrigado: ${obrigado}` : ''}${pag404 ? ` | 404: ${pag404}` : ''}`);
   return manifest;
 }
 
@@ -442,6 +444,87 @@ function construirObrigado({ htmlHome }) {
     if (pag !== original) fs.writeFileSync(arq, pag);
   }
   return `${paginas.length} páginas (nav, contato, rodapé da home)`;
+}
+
+/* ── Página 404 do domínio: 404/index.html (regra 32) ──────────────────────
+   Servida pelo ErrorDocument da raiz em QUALQUER endereço inexistente
+   (/x/, /home/a/b/…), então tudo sai ABSOLUTO, com /home/ na frente:
+     css     o bundle da home (dist/home.<h>.css, bloqueante — página sem
+             crítico próprio) + as faces .sub completas (o texto tem ã, á,
+             que os .hero não cobrem) com preload da TT Fors Regular.
+     nav     o <nav> da home, sem data-aos (sem AOS aqui), sem a classe da
+             tarja, sem aria-current, com .scroll fixa (sem o global.js
+             ninguém alterna a classe), âncoras e assets em /home/.
+     rodape  footer + #pagamento + #author da home, mesmo ajuste.
+   <script src="/home/script/x.js"> vira /home/dist/script/x.<h>.js.
+   Sem rastreamento: o build LANÇA se achar GTM, Pixel, Hotjar, RD,
+   Zendesk ou Merlin, ou qualquer caminho relativo. */
+async function construir404({ manifest, nomeCssHome, facesCompletas, htmlHome }) {
+  const REL = '404/index.html';
+  if (!fs.existsSync(path.join(RAIZ, REL))) return null;
+  const P = '/home/';
+  const original = fs.readFileSync(path.join(RAIZ, REL), 'utf8');
+  const crlf = original.includes('\r\n');
+  let pag = original.replace(/\r\n/g, '\n');
+  const home = htmlHome.replace(/\r\n/g, '\n');
+  const navHome = (home.match(/<nav\b[^>]*\bid="navigation"[^>]*>[\s\S]*?<\/nav>/) || [])[0];
+  const rodapeHome = (home.match(/<footer id="footer">[\s\S]*?<section id="author">[\s\S]*?\n {2}<\/section>/) || [])[0];
+  if (!navHome || !rodapeHome) throw new Error('404: não achei o nav ou o rodapé (footer…#author) no index.html');
+  const adaptar = (h) => h
+    .replace(/\s+data-aos(?:-[a-z-]+)?="[^"]*"/g, '')
+    .replace(/ aria-current="page"/g, '')
+    .replace(/href="#home"/g, `href="${P}"`)
+    .replace(/href="#([^"]+)"/g, `href="${P}#$1"`)
+    .replace(/(src|href|srcset)="\.\//g, `$1="${P}`);
+  const nav = adaptar(navHome).replace(/^<nav\b[^>]*>/, (tag) => {
+    const classes = ((tag.match(/class="([^"]*)"/) || [])[1] || '').split(/\s+/).filter((c) => c && !/^active/.test(c));
+    classes.push('scroll');
+    return tag.replace(/\s+class="[^"]*"/, '').replace(/>$/, ` class="${classes.join(' ')}">`);
+  });
+  const rodape = adaptar(rodapeHome);
+
+  const faces = facesCompletas.map((f) => f.replace(/url\(\s*(['"]?)\.\/css\/fonts\//g, `url($1${P}css/fonts/`));
+  const urlDe = (f) => (f.match(/url\(\s*['"]?([^'")]+)['"]?\s*\)/) || [])[1];
+  const preload = faces.filter((f) => /font-family:\s*'TT Fors Trial'/.test(f) && /font-weight:\s*400\b/.test(f)).map(urlDe);
+  if (preload.length !== 1) throw new Error(`404: esperava 1 face para preload (TT Regular), achei ${preload.length}`);
+  const css = [
+    `  <link rel="preload" href="${preload[0]}" as="font" type="font/woff2" crossorigin>`,
+    `  <link rel="stylesheet" href="${P}${nomeCssHome}">`,
+    `  <style id="fontes-404">${faces.join('\n')}</style>`,
+  ].join('\n');
+
+  const entre = (h, nome, novo) => {
+    const ini = `<!-- build:${nome} -->`, fim = `<!-- /build:${nome} -->`;
+    const a = h.indexOf(ini), b = h.indexOf(fim);
+    if (a < 0 || b < a) throw new Error(`${REL}: marcador build:${nome} ausente`);
+    const recuo = (h.slice(0, a).match(/[ \t]*$/) || [''])[0];
+    return h.slice(0, a + ini.length) + '\n' + novo + '\n' + recuo + h.slice(b);
+  };
+  pag = entre(pag, 'css', css);
+  pag = entre(pag, 'nav', '  ' + nav);
+  pag = entre(pag, 'rodape', '  ' + rodape);
+
+  const tags = [...pag.matchAll(/<script([^>]*)\ssrc="\/home\/(?:script\/([\w-]+)\.js[^"]*|dist\/script\/([\w-]+)\.[0-9a-f]{8}\.js)"([^>]*)><\/script>/g)];
+  const js = {};
+  for (const m of tags) {
+    const nome = m[2] || m[3];
+    const jsMin = (await transform(ler(`script/${nome}.js`), { loader: 'js', minify: true })).code;
+    const novoRel = `dist/script/${nome}.${hash8(jsMin)}.js`;
+    fs.writeFileSync(path.join(RAIZ, novoRel), jsMin);
+    js[`script/${nome}.js`] = novoRel;
+    pag = pag.replace(m[0], `<script${m[1]} src="${P}${novoRel}"${m[4]}></script>`);
+  }
+
+  /* guardas: nada relativo, nada de rastreamento */
+  const relativos = [...pag.matchAll(/\s(?:src|href|srcset)="(?!\/|https?:|#|mailto:|tel:|data:)[^"]*"/g)].map((m) => m[0].trim());
+  if (relativos.length) throw new Error(`404: caminho relativo no HTML final: ${relativos.slice(0, 5).join(' ')}`);
+  const rastreio = pag.replace(/<!--[\s\S]*?-->/g, '').match(/googletagmanager|google-analytics|gtag\(|fbq\(|connect\.facebook|metaPixel553|hotjar|rdstation|zdassets|zendesk|gomerlin/i);
+  if (rastreio) throw new Error(`404: rastreamento no HTML final (${rastreio[0]})`);
+
+  if (crlf) pag = pag.replace(/\n/g, '\r\n');
+  if (pag !== original) fs.writeFileSync(path.join(RAIZ, REL), pag);
+  manifest['404'] = { pasta: '404', css: nomeCssHome, js, preload };
+  return `${nomeCssHome} + ${tags.length} js, caminhos absolutos`;
 }
 
 await construir();

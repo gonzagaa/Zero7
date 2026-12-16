@@ -2853,3 +2853,19 @@ justamente o que a NCS não foi desenhada para fazer.
     (Halloween) a seção inteira some, abertura junto. css/obrigado.css
     continua carregando e o dobra.css o neutraliza; as regras antigas que
     ficaram mortas estão em medidas/pagina-obrigado.md.
+
+32. **A 404 do domínio é 404/index.html** (dez/2026, design aprovado pelo
+    Gustavo em 16/12). O servidor a mostra em QUALQUER endereço inexistente
+    (/x/, /home/a/b/…) pelo `ErrorDocument 404 /home/404/index.html` do
+    .htaccess da RAIZ — fora deste repo, colado à mão no cPanel. Por isso
+    a página só usa caminhos ABSOLUTOS (/home/…): o construir404 do build
+    copia nav e rodapé (footer + #pagamento + #author) da home já em
+    /home/, carrega o bundle da home com hash e as faces .sub, e LANÇA se
+    sobrar caminho relativo ou rastreamento. Sem GTM, Pixel, Hotjar, RD,
+    Zendesk, Merlin nem o script de parâmetros, por decisão do Gustavo; o
+    menu do celular vem do regulamento.js (o espelho do global.js). A
+    dobra #erro404 (abertura em carinha triste, só CSS, z-index 101 acima
+    da nav; "404" em SVG — não mexer em `d`/`transform`/`points`/viewBox)
+    mora em 404/dobra.css e dobra.js, com ?v= próprio (e4-…). noindex,
+    sem canonical/OG/JSON-LD, fora do sitemap e do llms.txt. O npm run
+    check vigia 404/ no git diff.
