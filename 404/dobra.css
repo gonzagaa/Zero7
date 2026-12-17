@@ -45,6 +45,20 @@ body:has(#erro404) { background: #020305; }
 #erro404 .e4-cta { margin-top: 32px; display: flex; align-items: center; justify-content: center; gap: 14px 22px; }
 #erro404 .e4-cta .z7-btnx { margin: 0; }
 #erro404 .e4-cta a.btn { text-decoration: none; }
+/* "Ver planos": continua btn--md btn--secundaria, mas aqui com a altura, o
+   tamanho de letra e a caixa alta do .z7-btnx (os tokens do tamanho lg) */
+#erro404 .e4-cta .btn--secundaria {
+  --btn-h: 7rem;
+  --btn-pad: 3.6rem;
+  --btn-fs: var(--fs-650);
+  height: var(--btn-h);
+  padding-inline: var(--btn-pad);
+  justify-content: center;
+  font-size: var(--fs-650);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--ls-rotulo);
+  text-transform: uppercase;
+}
 #erro404 :focus-visible { outline: 2px solid #7CCBFA; outline-offset: 3px; }
 
 /* entrada do conteúdo (depois da abertura) */
@@ -84,7 +98,8 @@ body:has(#erro404) { background: #020305; }
 @keyframes e4-seloSai { to { transform: scale(10); opacity: 0 } }
 @keyframes e4-introSai { to { opacity: 0; visibility: hidden } }
 
-@media (max-width: 860px) { #erro404 .e4-cta { flex-direction: column; } }
+/* celular: um embaixo do outro, os dois com a largura do mais largo */
+@media (max-width: 860px) { #erro404 .e4-cta { flex-direction: column; align-items: stretch; } }
 
 /* sem movimento: nada de abertura, tudo já no estado final */
 @media (prefers-reduced-motion: reduce) {
